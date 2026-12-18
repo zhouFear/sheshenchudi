@@ -12,6 +12,7 @@ const scripts = classic
       'tiles',
       'almanac',
       'county',
+      'society',
       'symbols',
       'desk',
       'panels',

@@ -3,7 +3,7 @@ const fs = require('node:fs')
 const vm = require('node:vm')
 const context = { assert, structuredClone, console }
 vm.runInNewContext(
-  ['data', 'grid', 'city', 'engine', 'almanac', 'county']
+  ['data', 'grid', 'city', 'engine', 'almanac', 'county', 'society']
     .map((f) => fs.readFileSync(f + '.js', 'utf8'))
     .join('\n') +
     `

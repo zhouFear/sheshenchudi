@@ -131,7 +131,8 @@ function economyPanel(k) {
       '<h3>本季与上季变动</h3>' +
       (changes(source) || para('暂无变化。')) +
       (finance ? '<h3>上季资金流水 · 万元</h3>' + ledger(s.logs[0]) : '') +
-      navRow('economy', '公共服务与经济运行', '查看', 'trend'),
+      navRow('economy', '公共服务与经济运行', '查看', 'trend') +
+      navRow('migration', '人口流动', (s.migration.total > 0 ? '+' : '') + (s.migration.total || 0) + ' 人', 'people'),
   )
 }
 function governmentPage(id) {
@@ -349,6 +350,9 @@ function unitPage(i) {
           row('执行力', u.skill) +
           row('风险', u.risk + ' / 100'),
       ) +
+      '<h3>班子成员</h3>' +
+      u.team.map((m) => row(m.role + ' · ' + esc(m.name), m.skill + ' / ' + m.integrity)).join('') +
+      button('team:' + packTeam('unit', i), '考察与任免班子成员', 'wide outline') +
       para('风险达到 75 时负责人停职，案件拖延将持续损害廉政和项目进度。') +
       action(
         'do:fund:' + i,
@@ -505,6 +509,12 @@ function general(id, i) {
   switch (id) {
     case 'event':
       return showEvent(i)
+    case 'personal':
+      return personalPage()
+    case 'discipline':
+      return disciplinePage()
+    case 'migration':
+      return migrationPage()
     case 'metric':
       return economyPanel(i)
     case 'annual':
@@ -685,6 +695,13 @@ function general(id, i) {
                   : '收好最后一本卷宗，你终于赶在晚饭前回了家。',
               ),
           ) +
+          card(
+            '<h3>个人与家庭</h3>' +
+              row('个人存款', fmt(Number(s.personal.wallet.toFixed(1))) + ' 万') +
+              row('住房 / 车辆', (s.personal.house ? '有' : '无') + ' / ' + (s.personal.car ? '有' : '无')) +
+              row('个人廉政风险', s.personal.risk + ' / 100') +
+              row('违纪所得', fmt(Number(s.personal.illicit.toFixed(1))) + ' 万'),
+          ) +
           goalPanel() +
           action('logs', '翻阅县治日志') +
           action('retry', '重试上一季') +
@@ -707,6 +724,9 @@ function general(id, i) {
             '看账本 · 点击顶栏指标，查看财政和变动原因。',
             '认识四套班子 · 县委定方向、政府落实、人大监督、政协协商。',
             '处理来报 · 每季有 3 个行动点、2 次交办。可以暂缓，但要承担后果。',
+            '干部与班子 · 在“干部”页考察、任免乡镇和部门班子成员。',
+            '个人与家庭 · 查看个人存款、家庭开支、个人廉政风险和人情请托。',
+            '县纪委监委 · 廉政谈话、专项巡察、主动说明并退缴违纪所得。',
             '推进季度 · 春季先开县两会，冬季看年度考核。',
           ]
             .map((x, j) => para(j + 1 + '　' + x))
@@ -718,4 +738,286 @@ function general(id, i) {
           action('new', '设置姓名与难度，重新开局'),
       )
   }
+}
+
+function showTeamByPack(p) {
+  const { kind, idx } = unpackTeam(p),
+    s = state,
+    team = teamOf(s, kind, idx),
+    title = societyTitle(kind, idx)
+  const rows = team
+    .map((m, slot) => {
+      const suspended = slot === 0 && kind === 'unit' && s.units[idx].suspended
+      return card(
+        row('岗位', esc(m.role)) +
+          row('姓名', esc(m.name) + (suspended ? ' · 停职待查' : '')) +
+          row('执行力 / 操守', m.skill + ' / ' + m.integrity) +
+          row('年龄 / 来源', m.age + ' 岁 · ' + esc(m.origin)) +
+          row('风格 / 任职', esc(m.style) + ' · ' + m.tenure + ' 季') +
+          action(
+            'cadre:' + packTarget(kind, idx, slot),
+            '考察与任免',
+            slot === 0 && kind === 'unit'
+              ? '局长按现行程序：组织部考察 → 县委常委会研究 → 县长提请 → 县人大任命。'
+              : '查看候选人；先考察，再任命。',
+          ),
+      )
+    })
+    .join('')
+  show(
+    'team',
+    title + ' · 班子成员',
+    para(
+      '班子平均执行力 ' +
+        teamSkill(s, kind, idx) +
+        '，平均操守 ' +
+        teamIntegrity(s, kind, idx) +
+        '。班子成员会参与日常执行、风险积累与干部考察。',
+    ) +
+      rows +
+      button('close', '关闭', 'wide outline'),
+  )
+}
+
+function showCadreByPack(p) {
+  const { kind, idx, slot } = unpackTarget(p),
+    s = state,
+    team = teamOf(s, kind, idx),
+    current = team[slot],
+    title = societyTitle(kind, idx) + ' · ' + current.role
+  const back = button('team:' + packTeam(kind, idx), '返回班子', 'wide outline')
+  if (kind === 'unit' && slot === 0) {
+    show(
+      'cadre',
+      title + ' · 任免',
+      card(row('现任', esc(current.name)) + row('执行力 / 操守', current.skill + ' / ' + current.integrity)) +
+        para('局长（单位正职）继续走现行程序：组织部考察 → 县委常委会研究 → 县长提请 → 县人大任命。现有风险不因换人清零。') +
+        action('unit:' + idx, '进入现行任免程序', '查看组织部考察、常委会研究和人大任命') +
+        back,
+    )
+    return
+  }
+  const candidates = [0, 1, 2]
+    .map((j) => {
+      const c = candidateFor(s, kind, idx, slot, j),
+        key = candidateKey(s, kind, idx, slot, j),
+        inspected = !!s.inspections[key]
+      return (
+        '<div class="block"><div class="row"><span>' +
+        esc(c.name) +
+        '</span><b>' +
+        c.age +
+        ' 岁 · ' +
+        esc(c.origin) +
+        '</b></div>' +
+        row('特点', esc(c.style) + ' · ' + (inspected ? '操守 ' + c.integrity : '待考察')) +
+        (inspected ? row('考察评价', esc(c.focus) + ' · 执行力 ' + c.skill) : para('尚未完成组织部考察，能力和操守暂不公开。')) +
+        (inspected
+          ? action(
+              'do:appointCadre:' + p + ':' + j,
+              '任命' + c.name + ' · ' + current.role,
+              '1 行动点 · 县委常委会研究' +
+                (kind === 'town' && slot === 1 ? '，按程序由镇人大确认' : ''),
+              !s.ap,
+            )
+          : action(
+              'do:inspect:' + p + ':' + j,
+              '组织部考察 · ' + c.name,
+              '1 次交办 · 查阅档案、谈话了解、民主测评',
+              !s.orders,
+            )) +
+        '</div>'
+      )
+    })
+    .join('')
+  show(
+    'cadre',
+    title + ' · 考察与任免',
+    card(
+      row('现任', esc(current.name)) +
+        row('执行力 / 操守', current.skill + ' / ' + current.integrity) +
+        row('年龄 / 来源', current.age + ' 岁 · ' + esc(current.origin)),
+    ) +
+      (kind === 'town' && slot === 0 ? para('党委书记由县委常委会研究决定。') : '') +
+      (kind === 'town' && slot === 1 ? para('镇长按程序由镇人大选举；本作简化为县委提名、镇人大确认。') : '') +
+      '<h3>候选人</h3>' +
+      candidates +
+      back,
+  )
+}
+
+function personalPage() {
+  const s = state,
+    p = s.personal,
+    offer = p.offer
+  const history = p.history
+    .slice(-5)
+    .reverse()
+    .map((h) => row(dates(h.q) + ' · ' + esc(h.reason), signed(h.amount) + ' 万'))
+    .join('')
+  show(
+    'personal',
+    '个人与家庭',
+    card(
+      row('姓名 / 年龄', esc(s.name) + ' / ' + (40 + s.years.length) + ' 岁') +
+        row('压力', s.stress + ' / 100') +
+        row('个人存款', fmt(Number(p.wallet.toFixed(1))) + ' 万') +
+        row('本季工资 / 家庭开支', p.salary + ' 万 / ' + p.expense + ' 万') +
+        row('住房 / 车辆', (p.house ? '有' : '无') + ' / ' + (p.car ? '有' : '无')) +
+        row('个人廉政风险', p.risk + ' / 100') +
+        row('违纪所得', fmt(Number(p.illicit.toFixed(1))) + ' 万'),
+    ) +
+      (p.risk >= 60
+        ? '<p class="warn">县纪委监委已收到关于个人有关事项的线索。可以主动说明并退缴，或在本季结束后接受审查。</p>'
+        : p.risk >= 40
+          ? '<p class="warn">个人廉政风险正在积累，请留意县纪委监委的提醒。</p>'
+          : '') +
+      (offer
+        ? card(
+            '<h3>' +
+              esc(offer.title) +
+              '</h3>' +
+              para(esc(offer.story)) +
+              para('对方留下了 ' + offer.amount + ' 万元。收下后计入个人存款和违纪所得；退回或报告组织不取分文。') +
+              action(
+                'do:takeOffer',
+                '收下',
+                '个人存款 +' +
+                  offer.amount +
+                  ' 万，个人廉政风险 +' +
+                  offer.risk +
+                  '，违纪所得 +' +
+                  offer.amount +
+                  ' 万；廉政 −2，协同 −1。',
+              ) +
+              action('do:declineOffer', '退回', '不取分文，维持边界。') +
+              action('do:reportOffer', '报告组织并上交', '廉政 +1，上级评价 +1，协同 −1。'),
+          )
+        : para('本季没有收到请托。')) +
+      '<h3>个人财物</h3>' +
+      action('do:buyHouse', '购置住房 · 80 万', '个人存款 −80 万，压力 −6。', p.house || p.wallet < 80) +
+      action('do:buyCar', '购置车辆 · 18 万', '个人存款 −18 万，压力 −3。', p.car || p.wallet < 18) +
+      action('do:rest', '抽空陪伴家人', '1 行动点 · 压力 −18。', !s.ap || s.worked.includes('rest')) +
+      '<h3>个人账本</h3>' +
+      (history || para('首季结算后记账。')),
+  )
+}
+
+function disciplinePage() {
+  const s = state,
+    p = s.personal
+  const targets = [
+    ...s.units.map((u, idx) => ({ kind: 'unit', idx, name: bureaus[idx][0], head: u.head, risk: u.risk })),
+    ...s.towns.map((t, idx) => ({
+      kind: 'town',
+      idx,
+      name: atlas[idx][0],
+      head: t.head || atlas[idx][2],
+      risk: t.risk,
+    })),
+  ]
+    .sort((a, b) => b.risk - a.risk)
+    .slice(0, 8)
+  const targetRows = targets
+    .map((r) => {
+      const pack = packTeam(r.kind, r.idx)
+      const talked = s.worked.includes('talk:' + pack),
+        patrolled = s.worked.includes('patrol:' + pack)
+      return (
+        '<div class="block"><div class="row"><span>' +
+        esc(r.name) +
+        ' · ' +
+        esc(r.head) +
+        '</span><b>风险 ' +
+        r.risk +
+        '</b></div>' +
+        action('do:talk:' + pack, '廉政谈话', '1 行动点 · 目标风险 −8，廉政 +1，协同 −1', talked || !s.ap) +
+        action(
+          'do:patrol:' + pack,
+          '专项巡察',
+          '1 交办 · 450 万 · 目标风险 −18，廉政 +2，协同 −1',
+          patrolled || !s.orders || s.cash < 450,
+        ) +
+        '</div>'
+      )
+    })
+    .join('')
+  const suspended = s.units
+    .filter((u) => u.suspended)
+    .map((u) => u.head)
+    .join('、')
+  show(
+    'discipline',
+    '县纪委监委',
+    card(
+      row('纪委书记 / 监委主任', '陈立') +
+        row('个人廉政风险', p.risk + ' / 100') +
+        row('违纪所得', fmt(Number(p.illicit.toFixed(1))) + ' 万') +
+        row('提醒谈话 / 巡察', s.discipline.talks + ' 次 / ' + s.discipline.patrols + ' 次') +
+        row('线索提醒', s.discipline.warnings + ' 次') +
+        row('部门负责人停职', s.units.filter((u) => u.suspended).length + ' 人'),
+    ) +
+      para('县纪委监委依规依纪依法开展监督。廉政谈话、专项巡察可以减少部门和乡镇风险；个人问题线索来自个人廉政风险的积累。') +
+      (p.risk >= 60
+        ? '<p class="warn">个人廉政风险已达到 60。若继续积累到 85，将在季度结算时接受审查调查。</p>'
+        : p.risk >= 40
+          ? '<p class="warn">个人廉政风险正在积累，可主动说明并退缴违纪所得。</p>'
+          : '') +
+      (p.illicit > 0
+        ? action(
+            'do:confess',
+            '主动说明并退缴违纪款',
+            '1 行动点 · 退还全部违纪所得，个人风险 −30，廉政 +2，上级评价 −1，协同 −1。',
+            !s.ap || p.wallet < p.illicit,
+          )
+        : '') +
+      (suspended ? para('停职待查：' + esc(suspended)) : '') +
+      '<h3>重点风险对象</h3>' +
+      (targetRows || para('当前没有需要重点关注的对象。')),
+  )
+}
+
+function migrationPage() {
+  const s = state,
+    m = s.migration
+  if (!m || m.q < 0)
+    return show(
+      'migration',
+      '人口流动',
+      para('首季结算后，这里会显示各乡镇的净流入、净流出和主要驱动因素。'),
+    )
+  const rows = (m.towns || [])
+    .map((t) => {
+      const drivers = (t.reasons || [])
+        .slice(0, 3)
+        .map(([label, value]) => esc(label) + (value > 0 ? '+' : '') + value)
+        .join('、')
+      return (
+        '<div class="block"><div class="row"><span>' +
+        esc(t.name) +
+        ' · ' +
+        fmt(t.pop) +
+        ' 人</span><b>' +
+        (t.move > 0
+          ? '净流入 +' + t.move + ' 人'
+          : t.move < 0
+            ? '净流出 ' + Math.abs(t.move) + ' 人'
+            : '持平') +
+        '</b></div><small>' +
+        drivers +
+        '</small></div>'
+      )
+    })
+    .join('')
+  show(
+    'migration',
+    '人口流动 · ' + dates(m.q),
+    card(
+      row('本季净流动', signed(m.total) + ' 人') +
+        row('流入 / 流出', '+' + m.inflow + ' / −' + m.outflow) +
+        row('全县常住人口', fmt(population(s)) + ' 人'),
+    ) +
+      para('人口流动由就业与财政、公共服务缺口、群众满意度、治理风险、生态、安全、收入、经济增速和县域吸引力共同决定。县城与近郊有额外吸引力，边远乡镇通常面对净流出压力。') +
+      rows,
+  )
 }

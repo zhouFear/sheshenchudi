@@ -66,6 +66,8 @@ function header() {
       .join('') +
     '</div>' +
     '<div class="options">' +
+    iconBtn('personal', 'wallet', '个人与家庭') +
+    iconBtn('discipline', 'shield', '县纪委监委') +
     iconBtn('saves', 'save', '存档与读档') +
     iconBtn('settings', 'gear', '游戏设置') +
     '</div>'
@@ -102,6 +104,9 @@ function desk() {
 function advice() {
   const s = state,
     b = s.units.findIndex((u) => u.suspended || u.risk >= 60)
+  if (s.personal.offer) return '有人托人递话，去“个人与家庭”看看。'
+  if (s.personal.risk >= 60) return '个人廉政风险偏高，去县纪委监委说明情况。'
+  if (s.migration.q >= 0 && s.migration.total < -30) return '人口净流出，优先稳住就业与公共服务。'
   return b >= 0
     ? bureaus[b][0] + '风险较高，建议到部门页进行专项审计。'
     : s.cash < 14000
@@ -175,9 +180,12 @@ function overview() {
   return `<div class="landscape">${hills}<h1>溪桥县</h1><small>江州市 · 下辖 8 个乡镇</small></div>
  <div class="stats">
  ${navRow('families', '常住人口', +(population(s) / 10000).toFixed(2) + ' 万人', 'people')}
+ ${navRow('migration', '人口流动', signed(s.migration.total || 0) + ' 人', 'people')}
  ${navRow('firms', '地区生产总值', s.gdp + ' 亿', 'trend')}
  ${navRow('economy', '人均收入', fmt(s.income) + ' 元', 'wallet')}
  ${navRow('coop', '班子协同', s.co + ' / 100', 'link')}
+ ${navRow('personal', '个人与家庭', '存款 ' + fmt(Number(s.personal.wallet.toFixed(1))) + ' 万', 'wallet')}
+ ${navRow('discipline', '县纪委监委', '个人风险 ' + s.personal.risk + ' / 100', 'shield')}
  </div>${section('bank', '四套班子')}
  <div class="bodies">${bodies.map(([title, sub, k, color, cmd], i) => button(cmd, `<span class="crest ${color}">${ico(k, 20)}</span><div><b>${title}</b><small>${sub}</small></div><span class="role">${[esc(s.name), '顾明', '周正平', '郑怀远'][i]}</span>${ico('next', 15)}`, 'bodyRow')).join('')}</div>
  ${button('goals', ico('target', 19) + '任期目标 <b>' + targets(s) + ' / 6</b>' + ico('next', 15), 'goalBtn')}`
@@ -185,11 +193,15 @@ function overview() {
 function townDetails() {
   const i = town,
     [label, , head, type, problem, , , u] = atlas[i],
-    t = state.towns[i]
+    t = state.towns[i],
+    headName = t.head || head
   return (
     button('tab:towns', '‹ 全部乡镇', 'back') +
-    `<h1>${label}</h1><p>党委书记 · ${head}　${chip(type, 'green')}</p>
+    `<h1>${label}</h1><p>党委书记 · ${headName}　${chip(type, 'green')}</p>
  ${card(row('常住人口', fmt(t.pop) + ' 人') + row('财政自给率', t.self + '%') + row('存量债务', fmt(t.debt) + ' 万') + row('群众满意度', t.mood) + row('执行力', t.skill) + row('风险指数', t.risk) + row('信访待办', t.petitions + ' 件'))}
+ <h3>班子成员</h3>
+ ${t.team.map((m) => row(m.role + ' · ' + esc(m.name), m.skill + ' / ' + m.integrity)).join('')}
+ ${button('team:' + packTeam('town', i), '考察与任免班子成员', 'wide outline')}
  <h3>属地难题</h3><p>${problem}。由${bureaus[u][0]}牵头协调。</p>${state.projects
    .filter((p) => schemes[p.id][1] === i)
    .map((p) => row(schemes[p.id][0], p.left ? '余 ' + p.left + ' 季' : '已完工'))
@@ -207,26 +219,50 @@ function inspector() {
         ? townDetails()
         : tab === 'towns'
           ? atlas.map(([name, , , type], i) => navRow('town:' + i, name, type, 'pin')).join('')
-          : bureaus
-              .map(([name], i) =>
-                navRow(
-                  'unit:' + i,
-                  name,
-                  s.units[i].suspended
-                    ? '停职'
-                    : s.units[i].risk >= 55
-                      ? '风险 ' + s.units[i].risk
-                      : s.units[i].head,
-                  'building',
-                ),
-              )
-              .join('')
+          : tab === 'cadres'
+            ? '<h3>县级部门</h3>' +
+              bureaus
+                .map(([name], i) =>
+                  navRow(
+                    'team:' + packTeam('unit', i),
+                    name,
+                    s.units[i].head + ' · 班子 4 人',
+                    'building',
+                  ),
+                )
+                .join('') +
+              '<h3>乡镇</h3>' +
+              atlas
+                .map(([name], i) =>
+                  navRow(
+                    'team:' + packTeam('town', i),
+                    name,
+                    (s.towns[i].head || atlas[i][2]) + ' · 班子 4 人',
+                    'town',
+                  ),
+                )
+                .join('')
+            : bureaus
+                .map(([name], i) =>
+                  navRow(
+                    'unit:' + i,
+                    name,
+                    s.units[i].suspended
+                      ? '停职'
+                      : s.units[i].risk >= 55
+                        ? '风险 ' + s.units[i].risk
+                        : s.units[i].head,
+                    'building',
+                  ),
+                )
+                .join('')
   el('inspector').innerHTML =
     '<div class="tabs">' +
     [
       ['overview', '县情'],
       ['towns', '乡镇'],
       ['units', '部门'],
+      ['cadres', '干部'],
     ]
       .map(([v, l]) =>
         button('tab:' + v, l, tab === v || (tab === 'town' && v === 'towns') ? 'active' : ''),

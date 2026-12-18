@@ -5,7 +5,7 @@ console.log(
   '难度 策略 通关/总局 提前结束 平均值（库款 民心 生态 廉政 年收入 预算收入 上级评价 安全） 结局分布',
 )
 eval(
-  ['data', 'grid', 'city', 'engine', 'almanac', 'county']
+  ['data', 'grid', 'city', 'engine', 'almanac', 'county', 'society']
     .map((f) => fs.readFileSync(f + '.js', 'utf8'))
     .join('\n') +
     `

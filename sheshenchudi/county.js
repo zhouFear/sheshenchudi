@@ -123,6 +123,7 @@ function start(seed, diff = 1, name = '林知行') {
     let j = rnd(i + 1)
     ;[s.deck[i], s.deck[j]] = [s.deck[j], s.deck[i]]
   }
+  initSociety(s)
   openQuarter(s)
   return s
 }
@@ -172,6 +173,7 @@ function openQuarter(s) {
     cards.push({ id })
   }
   s.cards = cards
+  prepareSociety(s)
 }
 function change(s, reason, d = {}) {
   const actual = {}
@@ -259,6 +261,7 @@ const permit = (s, ap, orders, cost = 0) =>
           : ''
 function act(s, op, i, j) {
   if (s.end) return '任期已结束'
+  if (SOCIETY_OPS.includes(op)) return societyAct(s, op, i, j)
   const m = s.meeting,
     t = s.towns[i],
     u = s.units[i],
@@ -341,7 +344,8 @@ function act(s, op, i, j) {
         if (u.suspended) {
           u.suspended = false
           u.head = '代理负责人'
-          u.skill = 60
+          u.team[0] = { ...u.team[0], name: u.head, skill: 60, inspected: true }
+          refreshTeamSkill(s, 'unit', i)
         }
       },
     )
@@ -374,7 +378,8 @@ function act(s, op, i, j) {
       b.budget += c.extra - (b.extra || 0)
       b.extra = c.extra
       b.head = c.head
-      b.skill = c.skill
+      b.team[0] = { ...b.team[0], name: c.head, skill: c.skill, inspected: true }
+      refreshTeamSkill(s, 'unit', m.unit)
       m.stage = 4
     })
   }
@@ -607,15 +612,7 @@ function economy(s) {
     clean: s.q % 2 ? -2 : -1,
     co: s.co > 75 ? -3 : -1,
   })
-  s.towns.forEach((t, i) => {
-    const movement = Math.round(
-      (t.mood - 64) * 2 + growth * 0.12 + randomAt(s, 410 + i) * 80 - 90 + (i < 2 ? 60 : 0),
-    )
-    t.pop += movement
-    t.mood = clamp(t.mood + Math.sign(s.heart - t.mood))
-    t.risk = clamp(t.risk + (t.petitions > 6 ? 3 : 1))
-    t.self = clamp(t.self + Math.sign(movement))
-  })
+  s.migration = societyMigrate(s, growth)
   for (const h of s.families) {
     h.income += growth
     h.mood = clamp(h.mood + Math.sign(s.towns[h.town].mood - h.mood))
@@ -691,7 +688,12 @@ function advance(s) {
   const spending = s.entries.filter((e) => e.d.cash).map((e) => [e.reason, e.d.cash])
   const { ledger, arrears, stock } = economy(s)
   s.units.forEach((u, i) => {
-    u.risk = clamp(u.risk + Math.floor(randomAt(s, 600 + i) * 6) + (s.clean < 55 ? 2 : 0))
+    u.risk = clamp(
+      u.risk +
+        Math.floor(randomAt(s, 600 + i) * 6) +
+        (s.clean < 55 ? 2 : 0) -
+        Math.round((teamIntegrity(s, 'unit', i) - 70) / 8),
+    )
     if (u.risk >= 75 || u.suspended) {
       change(s, bureaus[i][0] + (u.suspended ? '案件未结' : '负责人停职待查'), {
         clean: u.suspended ? -2 : -5,
@@ -705,22 +707,25 @@ function advance(s) {
     stress: (3 - s.ap) * 2 + s.orders - 5,
     trust: (s.co >= 70 ? 1 : 0) - (s.safe < 45 || ratio(s) > 110 ? 2 : 0) - (s.stress > 80 ? 2 : 0),
   })
+  societyAdvance(s)
   const result =
-    s.clean < 25
-      ? '廉政危机'
-      : arrears || s.cash < 5000
-        ? '财政支付危机'
-        : ratio(s) > 150
-          ? '债务危机'
-          : s.safe < 20
-            ? '重大安全事故'
-            : s.heart < 20
-              ? '民心流失'
-              : s.eco < 15
-                ? '生态危机'
-                : s.co < 12
-                  ? '班子失序'
-                  : ''
+    s.personal.risk >= 85
+      ? '严重违纪违法，接受审查调查'
+      : s.clean < 25
+        ? '廉政危机'
+        : arrears || s.cash < 5000
+          ? '财政支付危机'
+          : ratio(s) > 150
+            ? '债务危机'
+            : s.safe < 20
+              ? '重大安全事故'
+              : s.heart < 20
+                ? '民心流失'
+                : s.eco < 15
+                  ? '生态危机'
+                  : s.co < 12
+                    ? '班子失序'
+                    : ''
   const first = s.cards[0],
     e = dossier[first.id],
     family = s.families[e.town]
@@ -789,12 +794,13 @@ function advance(s) {
       s.clean >= 60 &&
       s.safe >= 40 &&
       ratio(s) <= 120 &&
-      s.trust >= [40, 50, 60][s.diff]
+      s.trust >= [40, 50, 60][s.diff] &&
+      s.personal.risk < 60
     s.end = s.win
       ? s.trust >= 78 && targets(s) >= 5
         ? '履职出色，获任新职'
         : '通过考核，继续留任'
-      : s.clean < 60
+      : s.clean < 60 || s.personal.risk >= 60
         ? '廉政未达标'
         : '任期届满，调整岗位'
   }
@@ -932,5 +938,6 @@ function restore(raw) {
           : !valid(m.unit, 12) || !valid(m.pick, 2) || m.stage === 3)))
   )
     throw Error('存档中的县域数据不完整')
+  initSociety(s)
   return s
 }

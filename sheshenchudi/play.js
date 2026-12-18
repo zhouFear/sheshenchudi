@@ -119,6 +119,15 @@ function applyAction(op, i, j) {
   const s = state,
     err = act(s, op, i, j)
   if (err) return toast(err)
+  if (['inspect', 'appointCadre', 'takeOffer', 'declineOffer', 'reportOffer', 'buyHouse', 'buyCar', 'talk', 'patrol', 'confess'].includes(op)) {
+    render()
+    save()
+    beep()
+    if (op === 'inspect') return showCadreByPack(i)
+    if (op === 'appointCadre') return showTeamByPack(teamPackFromTarget(i))
+    if (['takeOffer', 'declineOffer', 'reportOffer', 'buyHouse', 'buyCar'].includes(op)) return personalPage()
+    return disciplinePage()
+  }
   if (['answer', 'assign'].includes(op) && !s.q && guide < 5) guide = 4
   render()
   save()
@@ -139,6 +148,8 @@ function route(cmd) {
     i = Number(arg),
     s = state
   if (id === 'close') return closeSheet()
+  if (id === 'team') return showTeamByPack(i)
+  if (id === 'cadre') return showCadreByPack(i)
   if (id === 'tab' || id === 'town') {
     if (id === 'town') town = i
     tab = id === 'town' ? 'town' : arg
