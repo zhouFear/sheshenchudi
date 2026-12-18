@@ -1,6 +1,6 @@
 const assert = require('node:assert/strict'),
   fs = require('node:fs')
-const model = ['data', 'grid', 'city', 'engine', 'almanac', 'county', 'society', 'local']
+const model = ['data', 'grid', 'city', 'engine', 'almanac', 'county', 'society', 'local', 'finance']
 eval(
   model.map((f) => fs.readFileSync(f + '.js', 'utf8')).join('\n') +
     `

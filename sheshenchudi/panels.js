@@ -132,6 +132,7 @@ function economyPanel(k) {
       (changes(source) || para('暂无变化。')) +
       (finance ? '<h3>上季资金流水 · 万元</h3>' + ledger(s.logs[0]) : '') +
       navRow('economy', '公共服务与经济运行', '查看', 'trend') +
+      navRow('finance', '财政与融资', '税率 ' + s.finance.taxRate + '% · 债务率 ' + ratio(s) + '%', 'bank') +
       navRow(
         'migration',
         '人口流动',
@@ -546,6 +547,10 @@ function general(id, i) {
       return disciplinePage()
     case 'migration':
       return migrationPage()
+    case 'finance':
+      return financePage()
+    case 'investments':
+      return investPage()
     case 'metric':
       return economyPanel(i)
     case 'annual':
@@ -805,6 +810,8 @@ function general(id, i) {
             '干部与班子 · 在“干部”页考察、任免乡镇和部门班子成员。',
             '个人与家庭 · 查看个人存款、家庭开支、个人廉政风险和人情请托。',
             '县纪委监委 · 廉政谈话、专项巡察、主动说明并退缴违纪所得。',
+            '财政与融资 · 调整综合税率，办理银行周转贷、项目贷款和城投债。',
+            '招商引资 · 考察招商线索，选择按底线、税收优惠或先配套签约。',
             '任期考察 · 完成目标并通过底线后，市委考察组进驻；评价突出者可能升任。',
             '推进季度 · 春季先开县两会，冬季看年度考核。',
           ]
@@ -1158,5 +1165,154 @@ function promotionPage() {
           : '市委考察组完成谈话、测评和实绩核查，建议继续留任。',
       ) +
       primary('end', '查看任期总结'),
+  )
+}
+
+function financePage() {
+  const s = state,
+    f = s.finance,
+    bondBalance = sum(f.bonds.map((b) => b.amount)),
+    loanBalance = sum(f.loans.map((b) => b.amount))
+  show(
+    'finance',
+    '财政与融资',
+    card(
+      row('综合税率', f.taxRate + '%' + (f.taxChanged ? ' · 本季已调整' : ' · 本季可调整')) +
+        row('一般预算收入（年）', fmt(s.tax) + ' 万') +
+        row('政府性债务', fmt(s.debt) + ' 万') +
+        row('债务率', ratio(s) + '%') +
+        row('县城投集团评级', financeRating(s)) +
+        row('城投债余额', fmt(bondBalance) + ' 万') +
+        row('项目贷款余额', fmt(loanBalance) + ' 万') +
+        row('周转债到期', s.loans.map(dates).join('、') || '无'),
+    ) +
+      para('税率每季可调整一次：提高税率增加一般预算收入，但压企业利润和招商成功率；降低税率相反。') +
+      action('do:tax:-1', '降低 1 个百分点', '一般预算收入下降；企业利润与招商吸引力上升。', f.taxChanged || f.taxRate <= 6) +
+      action('do:tax:1', '提高 1 个百分点', '一般预算收入上升；企业利润与招商吸引力下降。', f.taxChanged || f.taxRate >= 18) +
+      '<h3>融资工具</h3>' +
+      action(
+        'do:financeBond',
+        '发行城投债 · 1.5 亿',
+        '1 行动点 · 12 季到期 · 1.2%/季 · 债务率 <115%，最多 3 笔',
+        s.financed || f.bonds.length >= 3 || ratio(s) >= 115 || !s.ap,
+      ) +
+      action(
+        'do:financeLoan',
+        '项目贷款 · 1 亿',
+        '1 行动点 · 8 季到期 · 1.0%/季 · 债务率 <110%，最多 2 笔',
+        s.financed || f.loans.length >= 2 || ratio(s) >= 110 || !s.ap,
+      ) +
+      action(
+        'do:borrow',
+        '银行周转贷 · 1.5 亿',
+        '1 行动点 · 4 季到期 · 0.8%/季 · 上级评价 −2',
+        s.financed || s.loans.length >= 3 || ratio(s) >= 120 || !s.ap,
+      ) +
+      action(
+        'do:repay',
+        '提前偿还一般债务 · 1.5 亿',
+        '1 行动点 · 上级评价 +2',
+        s.financed || s.cash < 15000 || !s.ap,
+      ) +
+      '<h3>城投债明细</h3>' +
+      (f.bonds
+        .map((b, i) =>
+          row(
+            '城投债 ' + (i + 1) + ' · ' + dates(b.q) + '发行',
+            fmt(b.amount) + ' 万 · ' + (b.rate * 100).toFixed(1) + '%/季 · ' + dates(b.due) + '到期',
+          ),
+        )
+        .join('') || para('未发行城投债。')) +
+      '<h3>项目贷款明细</h3>' +
+      (f.loans
+        .map((b, i) =>
+          row(
+            '项目贷款 ' + (i + 1) + ' · ' + dates(b.q) + '发放',
+            fmt(b.amount) + ' 万 · ' + (b.rate * 100).toFixed(1) + '%/季 · ' + dates(b.due) + '到期',
+          ),
+        )
+        .join('') || para('未办理项目贷款。')) +
+      navRow('investments', '招商引资', '线索 ' + f.leads.length + ' 条 · 在建 ' + f.investments.length + ' 项', 'trend') +
+      navRow('metric:0', '查看财政流水', '收支与债务本息', 'coin'),
+  )
+}
+
+function investPage() {
+  const s = state,
+    f = s.finance,
+    leads = f.leads
+      .map((lead, i) => {
+        const inspected = lead.investigated,
+          c0 = leadChance(s, lead, 0),
+          c1 = leadChance(s, lead, 1),
+          c2 = leadChance(s, lead, 2)
+        const chance = inspected ? c0 + '%' : '待考察'
+        return (
+          '<div class="block"><h3>' +
+          esc(lead.name) +
+          '</h3>' +
+          row('属地 / 行业', atlas[lead.town][0] + ' · ' + esc(lead.sector)) +
+          row('意向投资 / 用工', fmt(lead.invest) + ' 万 / ' + lead.jobs + ' 人') +
+          row('预计年税收 / 排放', fmt(lead.tax) + ' 万 / ' + lead.pollution) +
+          (inspected
+            ? row('考察结论', '投资质量 ' + lead.quality + ' · 按底线成功率约 ' + chance)
+            : para('尚未考察，投资真实性、用工和排放情况未知。')) +
+          action(
+            'do:investigateLead:' + i,
+            inspected ? '已考察' : '实地考察',
+            '1 次交办 · 核实投资、用工、税收与排放',
+            inspected || !s.orders,
+          ) +
+          action(
+            'do:signLead:' + i + ':0',
+            '按底线签约',
+            '1 行动点 · 不加优惠；按当前税率成功率约 ' + (inspected ? c0 + '%' : '待考察'),
+            !s.ap,
+          ) +
+          action(
+            'do:signLead:' + i + ':1',
+            '给税收优惠',
+            '1 行动点 · 投产后年税收按 80% 计入，成功率约 ' + (inspected ? c1 + '%' : '待考察'),
+            !s.ap,
+          ) +
+          action(
+            'do:signLead:' + i + ':2',
+            '先配套后签约',
+            '1 行动点 · 签约成功后投入 ' + lead.infra + ' 万配套，成功率约 ' + (inspected ? c2 + '%' : '待考察'),
+            !s.ap || s.cash < lead.infra,
+          ) +
+          action('do:declineLead:' + i, '婉拒', '不占用行动点') +
+          '</div>'
+        )
+      })
+      .join('')
+  const pipeline = f.investments
+    .map((inv) =>
+      row(
+        inv.name + ' · ' + atlas[inv.town][0],
+        '剩 ' + inv.left + ' 季 · 年薪 ' + fmt(Math.round(inv.tax * (inv.taxFactor || 1))) + ' 万',
+      ),
+    )
+    .join('')
+  const landed = f.landed
+    .slice(-4)
+    .reverse()
+    .map((inv) => row(inv.name + ' · ' + dates(inv.done), '已投产 · 年税 ' + fmt(inv.finalTax) + ' 万'))
+    .join('')
+  show(
+    'investments',
+    '招商引资',
+    card(
+      row('当前综合税率', f.taxRate + '%') +
+        row('招商线索 / 在建', f.leads.length + ' 条 / ' + f.investments.length + ' 项') +
+        row('累计投产', f.landed.length + ' 项'),
+    ) +
+      para('招商线索每季补充，最多保留 3 条。考察能看清投资质量；税率越低、优惠越多，签约成功率越高。税收优惠会降低投产后年税收，先配套需要前期投入。') +
+      (leads || para('本季暂无招商线索。')) +
+      '<h3>在建招商项目</h3>' +
+      (pipeline || para('暂无在建项目。')) +
+      '<h3>近期投产</h3>' +
+      (landed || para('暂无投产项目。')) +
+      navRow('finance', '返回财政与融资', '税率、债券与贷款', 'bank'),
   )
 }

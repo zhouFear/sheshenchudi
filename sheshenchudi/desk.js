@@ -211,6 +211,7 @@ function overview() {
  ${navRow('migration', '人口流动', signed(s.migration.total || 0) + ' 人', 'people')}
  ${navRow('firms', '地区生产总值', s.gdp + ' 亿', 'trend')}
  ${navRow('economy', '人均收入', fmt(s.income) + ' 元', 'wallet')}
+ ${navRow('finance', '财政与融资', '税率 ' + s.finance.taxRate + '% · 债务率 ' + ratio(s) + '%', 'bank')}
  ${navRow('coop', '班子协同', s.co + ' / 100', 'link')}
  ${navRow('countyPlan', '乡镇工程', '已竣工 ' + sum(s.local.totals) + ' 项', 'town')}
  </div>${section('bank', '四套班子')}

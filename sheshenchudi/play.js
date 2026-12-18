@@ -125,6 +125,21 @@ function applyAction(op, i, j) {
     beep()
     return promotionPage()
   }
+  if (['tax', 'financeBond', 'financeLoan', 'borrow', 'repay'].includes(op)) {
+    render()
+    save()
+    beep()
+    return financePage()
+  }
+  if (['investigateLead', 'signLead', 'declineLead'].includes(op)) {
+    render()
+    save()
+    beep()
+    const message = s.entries.at(-1)?.reason
+    investPage()
+    if (op === 'signLead' && message) toast(message)
+    return
+  }
   if (
     [
       'inspect',

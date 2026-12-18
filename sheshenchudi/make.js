@@ -14,6 +14,7 @@ const scripts = classic
       'county',
       'society',
       'local',
+      'finance',
       'symbols',
       'desk',
       'panels',

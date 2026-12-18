@@ -126,6 +126,7 @@ function start(seed, diff = 1, name = '林知行') {
   }
   initSociety(s)
   initLocal(s)
+  initFinance(s)
   openQuarter(s)
   return s
 }
@@ -177,6 +178,7 @@ function openQuarter(s) {
   s.cards = cards
   prepareSociety(s)
   openLocal(s)
+  prepareFinance(s)
 }
 function change(s, reason, d = {}) {
   const actual = {}
@@ -266,6 +268,7 @@ function act(s, op, i, j) {
   if (op === 'promotion') return completeInspection(s)
   if (s.end) return '任期已结束'
   if (op === 'respond' || op === 'direction') return localAction(s, op, i, j)
+  if (FINANCE_OPS.includes(op)) return financeAct(s, op, i, j)
   if (SOCIETY_OPS.includes(op)) return societyAct(s, op, i, j)
   const m = s.meeting,
     t = s.towns[i],
@@ -549,7 +552,7 @@ function economy(s) {
       Math.min(b.capacity, orders, b.staff * 4, b.capacity * f.cover[0], b.capacity * f.cover[2]) *
         (0.76 + local.skill * 0.003),
     )
-    b.tax = Math.round(output * 0.08)
+    b.tax = Math.round(output * 0.008 * s.finance.taxRate)
     b.profit = Math.round(output * 0.45 - b.staff * 0.45 - b.tax - 6)
     b.staff = clamp(b.staff + (b.profit < 0 ? -2 : b.profit > 10 ? 1 : 0), 5, 180)
     production += output
@@ -568,10 +571,8 @@ function economy(s) {
   )
   a.h = s.heart
   a.e = s.eco
-  const due = s.loans.filter((q) => q <= s.q).length * 15000
-  s.loans = s.loans.filter((q) => q > s.q)
-  const principal = Math.min(s.debt, 4000 + due)
-  const interest = Math.ceil(s.debt * 0.008)
+  const debtService = financeDebt(s),
+    principal = debtService.principal
   const income = Math.round(s.tax / 4)
   const costs = sum(s.units.map((b) => b.budget))
   const ledger = [
@@ -580,7 +581,7 @@ function economy(s) {
     ['保工资与运转', -36100],
     ['基本民生', -44300],
     ['部门预算', -costs],
-    ['还本付息', -principal - interest],
+    ...debtService.ledger,
     [
       '核心区运营',
       f.trade -
@@ -692,6 +693,7 @@ function advance(s) {
       }
     }
   const local = progressLocal(s)
+  financeAdvance(s)
   const spending = s.entries.filter((e) => e.d.cash).map((e) => [e.reason, e.d.cash])
   const { ledger, arrears, stock } = economy(s)
   s.units.forEach((u, i) => {
@@ -988,5 +990,6 @@ function restore(raw) {
     throw Error('存档中的县域数据不完整')
   initSociety(s)
   restoreLocal(s)
+  initFinance(s)
   return s
 }
