@@ -119,19 +119,44 @@ function applyAction(op, i, j) {
   const s = state,
     err = act(s, op, i, j)
   if (err) return toast(err)
-  if (['inspect', 'appointCadre', 'takeOffer', 'declineOffer', 'reportOffer', 'buyHouse', 'buyCar', 'talk', 'patrol', 'confess'].includes(op)) {
+  if (op === 'promotion') {
+    render()
+    save()
+    beep()
+    return promotionPage()
+  }
+  if (
+    [
+      'inspect',
+      'appointCadre',
+      'takeOffer',
+      'declineOffer',
+      'reportOffer',
+      'buyHouse',
+      'buyCar',
+      'talk',
+      'patrol',
+      'confess',
+    ].includes(op)
+  ) {
     render()
     save()
     beep()
     if (op === 'inspect') return showCadreByPack(i)
     if (op === 'appointCadre') return showTeamByPack(teamPackFromTarget(i))
-    if (['takeOffer', 'declineOffer', 'reportOffer', 'buyHouse', 'buyCar'].includes(op)) return personalPage()
+    if (['takeOffer', 'declineOffer', 'reportOffer', 'buyHouse', 'buyCar'].includes(op))
+      return personalPage()
     return disciplinePage()
   }
   if (['answer', 'assign'].includes(op) && !s.q && guide < 5) guide = 4
   render()
   save()
   beep()
+  if (op === 'direction') return localBoard()
+  if (op === 'respond') {
+    closeSheet()
+    return toast('已批示 · ' + s.local.visits[i].decision)
+  }
   if (['zone', 'build', 'upgrade'].includes(op)) return gridPanel()
   if (['file', 'vote', 'brief', 'nominate'].includes(op)) return governmentPage('party')
   if (op === 'appoint') return unitPage(s.meeting.unit)
@@ -194,7 +219,7 @@ function route(cmd) {
       visit: ['下访包联', '消耗 1 行动点，民心 +2，压力 +3，减少信访，提升当地交办成功率。'],
       town: [
         '交办属地专项',
-        '消耗 1 次交办，支出 650 万，协同 +1。联合办理成功可降低风险，民心 +1，安全 +2。',
+        '消耗 1 次交办，支出 650 万，协同 +1，乡镇工程进度额外 +5 个百分点。联合办理成功可降低风险，民心 +1，安全 +2。',
       ],
       borrow: ['借入周转债', '消耗 1 行动点，借入 1.5 亿元，四季到期，季息 0.8%，上级评价 −2。'],
       repay: ['提前偿债', '消耗 1 行动点，支付 1.5 亿元，上级评价 +2。'],
@@ -308,6 +333,8 @@ document.addEventListener('click', (e) => {
 document.addEventListener('keydown', (e) => {
   if (panel.open || e.metaKey || e.ctrlKey || e.altKey) return
   if (['1', '2', '3'].includes(e.key)) showEvent(+e.key - 1)
+  if (['4', '5', '6'].includes(e.key) && state.local.visits[+e.key - 4]) briefPanel(+e.key - 4)
+  if (e.key.toLowerCase() === 'g') localBoard()
   if (e.key.toLowerCase() === 'l') route('logs')
 })
 let dragging = null

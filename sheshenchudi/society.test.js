@@ -2,7 +2,7 @@ const assert = require('node:assert/strict')
 const fs = require('node:fs')
 const vm = require('node:vm')
 vm.runInNewContext(
-  ['data', 'grid', 'city', 'engine', 'almanac', 'county', 'society']
+  ['data', 'grid', 'city', 'engine', 'almanac', 'county', 'society', 'local']
     .map((f) => fs.readFileSync(f + '.js', 'utf8'))
     .join('\n') +
     `

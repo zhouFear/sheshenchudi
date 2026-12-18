@@ -113,6 +113,7 @@ function start(seed, diff = 1, name = '林知行') {
     annual: [],
     end: '',
     win: false,
+    inspection: null,
     contact: -1,
     loans: [],
     deck: [],
@@ -124,14 +125,15 @@ function start(seed, diff = 1, name = '林知行') {
     ;[s.deck[i], s.deck[j]] = [s.deck[j], s.deck[i]]
   }
   initSociety(s)
+  initLocal(s)
   openQuarter(s)
   return s
 }
 const issueSeason = { 5: 2, 7: 1, 12: 0, 15: 0, 22: 3, 38: 1, 39: 3, 52: 1, 54: 1, 56: 0, 58: 3 }
 function openQuarter(s) {
   Object.assign(s, {
-    ap: 3,
-    orders: 2,
+    ap: ACTIONS,
+    orders: ORDERS,
     opening: s.cash,
     entries: [],
     meeting: null,
@@ -174,6 +176,7 @@ function openQuarter(s) {
   }
   s.cards = cards
   prepareSociety(s)
+  openLocal(s)
 }
 function change(s, reason, d = {}) {
   const actual = {}
@@ -260,7 +263,9 @@ const permit = (s, ap, orders, cost = 0) =>
           ? '库款不足'
           : ''
 function act(s, op, i, j) {
+  if (op === 'promotion') return completeInspection(s)
   if (s.end) return '任期已结束'
+  if (op === 'respond' || op === 'direction') return localAction(s, op, i, j)
   if (SOCIETY_OPS.includes(op)) return societyAct(s, op, i, j)
   const m = s.meeting,
     t = s.towns[i],
@@ -327,7 +332,8 @@ function act(s, op, i, j) {
     })
   if (op === 'fund' && u && !s.worked.includes('f' + i))
     return doIt(0, 1, bureaus[i][0] + '增拨业务费', { cash: -800 }, () => {
-      u.skill = clamp(u.skill + 5)
+      u.team.forEach((m) => (m.skill = clamp(m.skill + 5)))
+      refreshTeamSkill(s, 'unit', i)
       u.budget += 80
       u.risk = clamp(u.risk + 3)
       s.worked.push('f' + i)
@@ -378,7 +384,7 @@ function act(s, op, i, j) {
       b.budget += c.extra - (b.extra || 0)
       b.extra = c.extra
       b.head = c.head
-      b.team[0] = { ...b.team[0], name: c.head, skill: c.skill, inspected: true }
+      b.team[0] = { ...b.team[0], name: c.head, skill: c.skill, tenure: 0, inspected: true }
       refreshTeamSkill(s, 'unit', m.unit)
       m.stage = 4
     })
@@ -685,6 +691,7 @@ function advance(s) {
         s.towns[t].mood = clamp(s.towns[t].mood + 5)
       }
     }
+  const local = progressLocal(s)
   const spending = s.entries.filter((e) => e.d.cash).map((e) => [e.reason, e.d.cash])
   const { ledger, arrears, stock } = economy(s)
   s.units.forEach((u, i) => {
@@ -704,7 +711,7 @@ function advance(s) {
   const riskCount = s.towns.filter((t) => t.risk >= 65).length
   change(s, '基层风险与履职压力', {
     safe: -riskCount,
-    stress: (3 - s.ap) * 2 + s.orders - 5,
+    stress: (ACTIONS - s.ap) * 2 + s.orders - 8,
     trust: (s.co >= 70 ? 1 : 0) - (s.safe < 45 || ratio(s) > 110 ? 2 : 0) - (s.stress > 80 ? 2 : 0),
   })
   societyAdvance(s)
@@ -771,6 +778,8 @@ function advance(s) {
   s.logs.unshift({
     q: s.q,
     journal,
+    local,
+    movement: s.migration.total,
     entries: s.entries,
     ledger: [...spending, ...ledger],
     opening: s.opening,
@@ -796,15 +805,53 @@ function advance(s) {
       ratio(s) <= 120 &&
       s.trust >= [40, 50, 60][s.diff] &&
       s.personal.risk < 60
-    s.end = s.win
-      ? s.trust >= 78 && targets(s) >= 5
-        ? '履职出色，获任新职'
-        : '通过考核，继续留任'
-      : s.clean < 60 || s.personal.risk >= 60
-        ? '廉政未达标'
-        : '任期届满，调整岗位'
+    if (s.win) {
+      s.inspection = {
+        stage: 'pending',
+        q: s.q,
+        goals: targets(s),
+        trust: s.trust,
+        clean: s.clean,
+        heart: s.heart,
+        safe: s.safe,
+        ratio: ratio(s),
+        co: s.co,
+        personal: s.personal.risk,
+        local: sum(s.local.totals),
+        score: null,
+        promoted: null,
+        result: '',
+      }
+      s.end = '完成任期目标，待上级考察'
+    } else {
+      s.end =
+        s.clean < 60 || s.personal.risk >= 60
+          ? '廉政未达标'
+          : '任期届满，调整岗位'
+    }
   }
   if (!s.end) openQuarter(s)
+}
+function completeInspection(s) {
+  if (!s.inspection || s.inspection.stage !== 'pending')
+    return '当前没有待完成的上级考察'
+  const promoted = s.trust >= 78 && targets(s) >= 5
+  const score = Math.round(
+    targets(s) * 12 +
+      s.trust * 0.45 +
+      s.clean * 0.2 +
+      s.heart * 0.2 +
+      s.co * 0.15 -
+      Math.max(0, ratio(s) - 100) * 0.3 -
+      s.personal.risk * 0.4 +
+      Math.min(20, sum(s.local.totals) * 0.4),
+  )
+  s.inspection.stage = 'done'
+  s.inspection.promoted = promoted
+  s.inspection.score = score
+  s.inspection.result = promoted ? '拟任市委常委、副市长' : '继续留任县委书记'
+  s.end = promoted ? '履职出色，获任新职' : '通过考核，继续留任'
+  return ''
 }
 function restore(raw) {
   if (!raw || typeof raw !== 'object' || /[<>]/.test(JSON.stringify(raw)))
@@ -832,8 +879,8 @@ function restore(raw) {
     s?.version !== 5 ||
     !valid(s.q, 21) ||
     !valid(s.diff, 3) ||
-    !valid(s.ap, 4) ||
-    !valid(s.orders, 3) ||
+    !valid(s.ap, ACTIONS + 1) ||
+    !valid(s.orders, ORDERS + 1) ||
     !valid(s.seed, 4294967296) ||
     !g ||
     !['land', 'use', 'site', 'ore'].every((k) => list(g[k], GN) && g[k].every(Number.isInteger)) ||
@@ -925,6 +972,7 @@ function restore(raw) {
     ) ||
     !s.logs.every(
       (l) =>
+        validLocalReport(l) &&
         entries(l.entries) &&
         Array.isArray(l.ledger) &&
         l.ledger.every((r) => Array.isArray(r) && Number.isFinite(r[1])) &&
@@ -939,5 +987,6 @@ function restore(raw) {
   )
     throw Error('存档中的县域数据不完整')
   initSociety(s)
+  restoreLocal(s)
   return s
 }

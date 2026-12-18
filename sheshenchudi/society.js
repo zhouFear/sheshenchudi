@@ -274,6 +274,10 @@ function prepareSociety(s) {
 
 // 季度末的个人账本、工资与开支、身体风险积累与线索提示。
 function societyAdvance(s) {
+  for(const org of [...s.units,...s.towns])for(const member of org.team){
+    member.tenure=(member.tenure??0)+1
+    if(s.q%4===3)member.age++
+  }
   const p = s.personal,
     net = p.salary - p.expense
   p.wallet = Number(Math.max(0, p.wallet + net).toFixed(1))
@@ -294,7 +298,7 @@ function societyAdvance(s) {
 function societyMigrate(s, growth) {
   const gap = sum(prospects(s).map((x) => x.gap)),
     rows = s.towns.map((t, i) => {
-      const job = (t.self - 55) / 6 + (t.skill - 70) / 6,
+      const pull=localPull(s,i), job = (t.self - 55) / 6 + (t.skill - 70) / 6,
         mood = (t.mood - 64) / 3,
         service = -gap / 10,
         risk = -(t.risk - 20) / 8,
@@ -306,7 +310,7 @@ function societyMigrate(s, growth) {
         seat = i === 0 ? 25 : i === 1 ? 8 : i < 4 ? -4 : -8,
         noise = (randomAt(s, 410 + i) - 0.5) * 30
       const reasons = [
-        ['就业与财政', job],
+        ['近期竣工项目',pull],['就业与财政', job],
         ['群众满意度', mood],
         ['公共服务', service],
         ['治理风险', risk],
@@ -319,11 +323,12 @@ function societyMigrate(s, growth) {
       ]
         .map(([label, value]) => [label, Number(value.toFixed(1))])
         .sort((a, b) => Math.abs(b[1]) - Math.abs(a[1]))
-      return { name: atlas[i][0], move: clamp(Math.round(job + mood + service + risk + eco + safe + income + growthPull + county + seat + noise), -180, 220), pop: t.pop, reasons }
+      return { name: atlas[i][0], move: clamp(Math.round(pull + job + mood + service + risk + eco + safe + income + growthPull + county + seat + noise), -180, 220), pop: t.pop, reasons }
     })
   rows.forEach((row, i) => {
     const t = s.towns[i]
-    t.pop = clamp(t.pop + row.move, 5000, 250000)
+    row.move=clamp(t.pop + row.move, 5000, 250000)-t.pop
+    t.pop+=row.move
     t.mood = clamp(t.mood + Math.sign(s.heart - t.mood))
     t.risk = clamp(t.risk + (t.petitions > 6 ? 3 : 1) - Math.round((teamIntegrity(s, 'town', i) - 70) / 8))
     t.self = clamp(t.self + Math.sign(row.move))
@@ -425,7 +430,7 @@ function societyAct(s, op, i, j) {
       team = teamOf(s, kind, idx)
     if (team.some((m) => m.name === c.name)) return '该人选已在班子中'
     return societySpend(s, 1, 0, 0, '县委常委会研究 · ' + societyTitle(kind, idx) + ' · ' + c.name + '任' + SOCIETY_ROLES[kind][slot], {}, () => {
-      team[slot] = { ...c, role: SOCIETY_ROLES[kind][slot], inspected: true }
+      team[slot] = { ...c, tenure:0, role: SOCIETY_ROLES[kind][slot], inspected: true }
       if (slot === 0 && kind === 'town') s.towns[idx].head = c.name
       refreshTeamSkill(s, kind, idx)
       s.cadreSerial++
@@ -445,7 +450,7 @@ function societyAct(s, op, i, j) {
         s.worked.push(key)
         s.discipline.talks++
       })
-    return societySpend(s, 0, 1, 450, '专项巡察 · ' + title, { clean: 2, co: -1 }, () => {
+    return societySpend(s, 0, 1, 450, '专项巡察 · ' + title, { cash:-450, clean: 2, co: -1 }, () => {
       obj.risk = clamp(obj.risk - 18)
       s.worked.push(key)
       s.discipline.patrols++

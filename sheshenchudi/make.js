@@ -13,9 +13,11 @@ const scripts = classic
       'almanac',
       'county',
       'society',
+      'local',
       'symbols',
       'desk',
       'panels',
+      'briefings',
       'sandbox',
       'play',
     ]

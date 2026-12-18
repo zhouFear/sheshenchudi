@@ -18,7 +18,17 @@ const bodies = [
   ['县人大', '依法监督', 'bank', 'rust', 'npc'],
   ['县政协', '协商建言', 'chat', 'ochre', 'cppcc'],
 ]
-const layers = ['县域总图', '人口分布', '财政自给', '乡镇风险', '民心指数', '在建项目', '产业分布']
+const layers = [
+  '县域总图',
+  '人口分布',
+  '财政自给',
+  '乡镇风险',
+  '民心指数',
+  '县级在建',
+  '产业分布',
+  '乡镇工程',
+  '人口流动',
+]
 let state,
   tab = 'overview',
   town = 0,
@@ -66,7 +76,13 @@ function header() {
       .join('') +
     '</div>' +
     '<div class="options">' +
-    iconBtn('personal', 'wallet', '个人与家庭') +
+    button(
+      'personal',
+      ico('wallet') + (s.personal.offer ? '<i class="signal"></i>' : ''),
+      'iconBtn',
+      false,
+      '个人与家庭',
+    ) +
     iconBtn('discipline', 'shield', '县纪委监委') +
     iconBtn('saves', 'save', '存档与读档') +
     iconBtn('settings', 'gear', '游戏设置') +
@@ -91,6 +107,7 @@ function desk() {
       })
       .join('') +
     '</div>' +
+    visitList() +
     `<div class="guide">${button('help', ico('book', 19) + '履职指南' + ico('next', 15), 'guideTitle')}
  <p>${s.end ? '任期已结束。翻开县治日志，回顾这几年的决定。' : s.q ? advice() : ['书记，先看看案头，谁在等你的答复？', '点开顶栏的库款，查看财政账本。', '从右侧认识四套班子，了解各自的职责。', '回到案头，亲自处理或交办一件事。', '别忘了春季县两会。准备好后，推进季度。'][guide]}</p>
  ${!s.q ? '<div class="steps">' + range(5, (i) => '<i class="' + (i <= guide ? 'on' : '') + '"></i>').join('') + button('skip', '跳过引导', 'skip') + '</div>' : button('goals', '查看任期目标 ' + ico('arrow', 16), 'skip')} </div>`
@@ -130,6 +147,8 @@ function pinText(i) {
     t.mood + ' 分',
     s.projects.filter((p) => schemes[p.id][1] === i && p.left).length + ' 项',
     atlas[i][3],
+    s.local.sites[i].progress + '%',
+    signed(s.migration.towns[i]?.move || 0) + '人',
   ][layer]
 }
 function mapView() {
@@ -151,6 +170,15 @@ function mapView() {
     iconBtn('zoomOut', 'minus', '缩小') +
     iconBtn('resetMap', 'focus', '全图') +
     '</div>' +
+    button(
+      'countyPlan',
+      ico('flag', 18) +
+        '全县部署 <span>' +
+        priorities[state.local.focus][0] +
+        '</span>' +
+        ico('next', 15),
+      'float direction',
+    ) +
     button('grid', ico('grid', 19) + '县城核心区' + ico('next', 16), 'float enter')
   transformMap()
 }
@@ -184,11 +212,10 @@ function overview() {
  ${navRow('firms', '地区生产总值', s.gdp + ' 亿', 'trend')}
  ${navRow('economy', '人均收入', fmt(s.income) + ' 元', 'wallet')}
  ${navRow('coop', '班子协同', s.co + ' / 100', 'link')}
- ${navRow('personal', '个人与家庭', '存款 ' + fmt(Number(s.personal.wallet.toFixed(1))) + ' 万', 'wallet')}
- ${navRow('discipline', '县纪委监委', '个人风险 ' + s.personal.risk + ' / 100', 'shield')}
+ ${navRow('countyPlan', '乡镇工程', '已竣工 ' + sum(s.local.totals) + ' 项', 'town')}
  </div>${section('bank', '四套班子')}
  <div class="bodies">${bodies.map(([title, sub, k, color, cmd], i) => button(cmd, `<span class="crest ${color}">${ico(k, 20)}</span><div><b>${title}</b><small>${sub}</small></div><span class="role">${[esc(s.name), '顾明', '周正平', '郑怀远'][i]}</span>${ico('next', 15)}`, 'bodyRow')).join('')}</div>
- ${button('goals', ico('target', 19) + '任期目标 <b>' + targets(s) + ' / 6</b>' + ico('next', 15), 'goalBtn')}`
+ ${button('goals', ico('target', 19) + '任期目标 <b>' + targets(s) + ' / 6</b>' + ico('next', 15), 'goalBtn')}<div class="quickLinks">${button('personal', '个人与家庭') + button('discipline', '纪检监察')}</div>`
 }
 function townDetails() {
   const i = town,
@@ -198,6 +225,7 @@ function townDetails() {
   return (
     button('tab:towns', '‹ 全部乡镇', 'back') +
     `<h1>${label}</h1><p>党委书记 · ${headName}　${chip(type, 'green')}</p>
+ ${workTile(i)}
  ${card(row('常住人口', fmt(t.pop) + ' 人') + row('财政自给率', t.self + '%') + row('存量债务', fmt(t.debt) + ' 万') + row('群众满意度', t.mood) + row('执行力', t.skill) + row('风险指数', t.risk) + row('信访待办', t.petitions + ' 件'))}
  <h3>班子成员</h3>
  ${t.team.map((m) => row(m.role + ' · ' + esc(m.name), m.skill + ' / ' + m.integrity)).join('')}
@@ -218,7 +246,12 @@ function inspector() {
       : tab === 'town'
         ? townDetails()
         : tab === 'towns'
-          ? atlas.map(([name, , , type], i) => navRow('town:' + i, name, type, 'pin')).join('')
+          ? navRow('countyPlan', '全县部署', priorities[s.local.focus][0], 'flag') +
+            atlas
+              .map(([name], i) =>
+                navRow('town:' + i, name, '工程 ' + s.local.sites[i].progress + '%', 'pin'),
+              )
+              .join('')
           : tab === 'cadres'
             ? '<h3>县级部门</h3>' +
               bureaus
@@ -277,7 +310,7 @@ function footer() {
   const points = (k, label, n, max) =>
     `<div class="points">${ico(k, 17)}${label}<span>${range(max, (i) => '<i class="' + (i < n ? 'lit' : '') + '"></i>').join('')}</span><b>${n}/${max}</b></div>`
   el('bottom').innerHTML =
-    `<div class="resources">${points('bolt', '行动点', s.ap, 3) + points('send', '交办', s.orders, 2)}</div>
+    `<div class="resources">${points('bolt', '行动点', s.ap, ACTIONS) + points('send', '交办', s.orders, ORDERS)}</div>
  <nav>${[
    ['party', 'bank', '县委常委会'],
    ['annual', 'flag', '县两会'],

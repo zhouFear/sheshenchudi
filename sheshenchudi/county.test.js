@@ -3,7 +3,7 @@ const fs = require('node:fs')
 const vm = require('node:vm')
 const context = { assert, structuredClone, console }
 vm.runInNewContext(
-  ['data', 'grid', 'city', 'engine', 'almanac', 'county', 'society']
+  ['data', 'grid', 'city', 'engine', 'almanac', 'county', 'society', 'local']
     .map((f) => fs.readFileSync(f + '.js', 'utf8'))
     .join('\n') +
     `
@@ -22,11 +22,11 @@ ok('annual',1);denied('annual',2)
 ok('file',0);denied('launch');ok('consult');ok('vote');denied('launch');ok('review');ok('launch')
 assert.equal(s.projects.length,2);assert(s.projects[0].annual);assert.equal(s.projects[1].id,0)
 ok('answer',0,0);denied('answer',0,1)
-assert.equal(s.ap,0)
+assert.equal(s.ap,3);ok('visit',1);ok('visit',2);ok('visit',3);assert.equal(s.ap,0)
 denied('answer',1,0);ok('assign',1,0);denied('visit',0)
 let before=s.opening, stock=s.core.city.stock
 advance(s)
-assert.equal(s.q,1);assert.equal(s.ap,3);assert.equal(s.orders,2)
+assert.equal(s.q,1);assert.equal(s.ap,6);assert.equal(s.orders,3)
 assert.equal(s.cash,before+s.logs[0].ledger.reduce((t,e)=>t+e[1],0))
 assert.equal(s.cards.length,3);assert(s.cards.some(c=>c.origin))
 assert(s.projects[0].left<3)
@@ -42,7 +42,7 @@ assert.throws(()=>restore({...s,cash:-1}))
 s=start(99)
 let free=s.core.grid.site.flatMap((j,i)=>!plotIssue(s.core.grid,i,1)?[i]:[])
 ok('zone',Object.fromEntries(free.slice(0,4).map(i=>[i,1])))
-ok('zone',{[free[4]]:2});assert.equal(s.orders,1)
+ok('zone',{[free[4]]:2});assert.equal(s.orders,2)
 denied('zone',Object.fromEntries(free.slice(5,9).map(i=>[i,1])))
 denied('build',21,free[0])
 ok('build',21,free[5]);denied('build',21,free[6])
@@ -81,6 +81,28 @@ s=start(33);advance(s);s.safe=38;advance(s);assert([10,11].includes(dossier[s.ca
 s=start(33);ok('answer',0,0);advance(s)
 const bridge=s.cards.find(c=>c.id===32)
 assert.equal(consequence(bridge).d.safe,3)
+let inspected=start(77)
+inspected.q=19
+inspected.tax=300000;inspected.income=50000;inspected.heart=90;inspected.eco=90;inspected.debt=0
+inspected.clean=90;inspected.safe=85;inspected.trust=90;inspected.personal.risk=0
+advance(inspected)
+assert(inspected.win)
+assert.equal(inspected.end,'完成任期目标，待上级考察')
+assert.equal(inspected.inspection.stage,'pending')
+assert.equal(act(inspected,'promotion'),'')
+assert.equal(inspected.inspection.stage,'done')
+assert.equal(inspected.inspection.promoted,true)
+assert.equal(inspected.end,'履职出色，获任新职')
+let kept=start(77)
+kept.q=19
+kept.tax=300000;kept.income=50000;kept.heart=90;kept.eco=90;kept.debt=0
+kept.clean=90;kept.safe=85;kept.trust=60;kept.personal.risk=0
+advance(kept)
+assert(kept.win)
+assert.equal(kept.end,'完成任期目标，待上级考察')
+assert.equal(act(kept,'promotion'),'')
+assert.equal(kept.inspection.promoted,false)
+assert.equal(kept.end,'通过考核，继续留任')
 let idle=start(123);while(!idle.end)advance(idle)
 assert(idle.q<=20&&idle.end)
 console.log('County procedures, actions, finance, grid, cases, replay and migration passed')

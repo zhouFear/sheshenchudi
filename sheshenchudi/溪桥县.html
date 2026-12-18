@@ -1494,6 +1494,359 @@ dialog #toast {
   width: max-content;
   max-width: 90%;
 }
+/* 县级部署和随季更新的述职来访 */
+#desk .cards {
+  padding: 15px 0;
+  gap: 10px;
+}
+#desk .case {
+  padding: 10px 14px;
+}
+#desk .case h3 {
+  margin: 4px 0 2px;
+  font-size: 1.18em;
+}
+#desk .case p {
+  -webkit-line-clamp: 1;
+}
+.visits {
+  margin: 0 0 12px;
+}
+.visits h2 {
+  font-size: 1.13em;
+  margin: 3px 0 6px;
+}
+.visitRow {
+  padding: 6px 0;
+  display: flex;
+  width: 100%;
+  justify-content: start;
+  gap: 10px;
+}
+.visitRow + .visitRow {
+  border-top: 1px dashed var(--line);
+}
+.visitor {
+  min-width: 0;
+  display: grid;
+  gap: 2px;
+  font-size: 0.94em;
+}
+.visitor > * {
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  overflow: hidden;
+}
+.visitor small {
+  font-size: 0.92em;
+  color: #717361;
+}
+.visitRow > svg {
+  margin-left: auto;
+  color: #968d71;
+}
+.resolved .visitor b {
+  color: #748071;
+}
+#desk .guide {
+  padding-top: 10px;
+}
+#desk .guide p {
+  margin: 4px 0;
+}
+.quickLinks {
+  display: flex;
+  justify-content: space-around;
+  margin-top: 12px;
+  color: var(--green);
+  font-size: 0.92em;
+}
+.quickLinks button {
+  flex: 1;
+}
+.quickLinks button + button {
+  border-left: 1px solid var(--line);
+}
+.stats .navrow {
+  min-height: clamp(31px, 3.8vh, 46px);
+}
+@media (min-width: 901px) {
+  .stats {
+    padding: 8px 0 10px;
+    margin-bottom: 10px;
+  }
+}
+.bodies .bodyRow {
+  padding: 5px 0;
+}
+.points span {
+  gap: 5px;
+}
+.points i {
+  width: 10px;
+  height: 10px;
+}
+button.direction {
+  bottom: 20px;
+  left: 50%;
+  translate: -50% 0;
+  padding: 10px 15px;
+  background: #183c37;
+  border: 1px solid #e9ce94;
+  color: #fff3d3;
+  white-space: nowrap;
+  font-weight: 600;
+}
+.direction span {
+  color: #ebc37c;
+  font-size: 0.93em;
+  padding-left: 10px;
+  border-left: 1px solid #cfbb8b7a;
+}
+button.direction:hover {
+  background: #27564d;
+}
+.planHeader,
+.planHeader > div,
+.boardTotals,
+.workTile > div {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+}
+.planHeader {
+  justify-content: space-between;
+}
+.planHeader > div {
+  font: 700 1.3em var(--serif);
+  color: var(--green);
+}
+.boardTotals {
+  padding: 10px 14px;
+  background: #e3e7d7;
+  color: #2b574a;
+  border-radius: 6px;
+  justify-content: space-between;
+  font-size: 0.94em;
+}
+.workTiles {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  margin: 13px 0;
+}
+.workTile {
+  display: grid;
+  gap: 6px;
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  padding: 12px 14px;
+  justify-content: stretch;
+  width: 100%;
+  color: var(--ink);
+}
+.workTile:hover {
+  background: #fffcee;
+  border-color: #ac9b73;
+}
+.workTile b {
+  font: 700 1.13em var(--serif);
+}
+.workTile strong {
+  margin-left: auto;
+  color: var(--green);
+}
+.workTile small {
+  color: #706e5f;
+}
+.workBar {
+  display: block;
+  background: #e8e2d0;
+  border-radius: 4px;
+  height: 6px;
+  overflow: hidden;
+}
+.workBar i {
+  display: block;
+  background: #448774;
+  height: 100%;
+  border-radius: 4px;
+}
+.block .workBar {
+  margin-bottom: 12px;
+}
+.detail .workTile {
+  margin-bottom: 10px;
+}
+@media (min-width: 901px) and (max-height: 835px) {
+  #desk .cards {
+    padding: 9px 0;
+    gap: 7px;
+  }
+  #desk .case {
+    padding: 8px 12px;
+  }
+  #desk .case p {
+    display: none;
+  }
+  #desk .case h3 {
+    margin-bottom: 0;
+  }
+  .visitRow {
+    padding: 6px 0;
+  }
+  .visits h2 {
+    margin: 1px 0 3px;
+  }
+  .quickLinks {
+    display: none;
+  }
+  .visits {
+    margin-bottom: 7px;
+  }
+  .guide p {
+    line-height: 1.45;
+  }
+  .bodies .bodyRow {
+    padding: 4px 0;
+  }
+  .stats .navrow {
+    min-height: 30px;
+  }
+}
+@media (min-width: 901px) and (max-width: 1160px) {
+  .metric svg {
+    display: none;
+  }
+  .brand .seal {
+    display: none;
+  }
+  .points {
+    gap: 5px;
+  }
+  .points span {
+    gap: 4px;
+  }
+  .points i {
+    width: 9px;
+    height: 9px;
+  }
+  button.direction span {
+    display: none;
+  }
+}
+@media (max-width: 900px) {
+  button.direction {
+    bottom: 10px;
+    font-size: 13px;
+    padding: 8px 9px;
+  }
+  .direction span {
+    display: none;
+  }
+  #map .enter {
+    bottom: 10px;
+    left: 10px;
+  }
+}
+@media (max-width: 580px) {
+  .workTiles {
+    grid-template-columns: 1fr;
+  }
+  .boardTotals {
+    font-size: 12px;
+    padding: 9px 6px;
+    gap: 4px;
+  }
+  .points span {
+    display: none;
+  }
+  .points b {
+    display: block;
+    font-size: 14px;
+  }
+  .brand .seal {
+    display: none;
+  }
+  button.direction {
+    font-size: 12px;
+    padding: 6px 9px;
+    gap: 4px;
+  }
+  .direction svg:last-child {
+    display: none;
+  }
+  .options .iconBtn {
+    width: 28px;
+  }
+  #desk .cards {
+    padding: 10px 0;
+  }
+  #desk .case {
+    padding: 9px 12px;
+  }
+  .quickLinks {
+    margin-bottom: 18px;
+  }
+}
+@media (max-width: 385px) {
+  #map .enter {
+    padding-inline: 6px;
+  }
+  button.direction {
+    left: 53%;
+  }
+}
+@media (max-width: 374px) {
+  .brand svg {
+    display: none;
+  }
+  #map .enter svg:last-child {
+    display: none;
+  }
+  .zoom button {
+    width: 24px;
+  }
+}
+@media (min-width: 901px) and (max-height: 760px) {
+  .bodies .bodyRow {
+    min-height: 37px;
+    padding: 2px 0;
+  }
+  .bodies .crest {
+    height: 29px;
+    width: 29px;
+  }
+  .stats .navrow {
+    min-height: 27px;
+  }
+  .stats {
+    padding-block: 5px;
+    margin-bottom: 6px;
+  }
+  .landscape {
+    height: 64px;
+  }
+}
+
+@media (min-width: 901px) and (max-height: 760px) {
+  #desk .case {
+    padding-block: 6px;
+  }
+  .visitRow {
+    padding-block: 4px;
+  }
+  #desk .guide {
+    padding-top: 6px;
+  }
+}
+@media (min-width: 901px) and (max-width: 1050px) {
+  button.direction {
+    left: calc(50% + 46px);
+    padding: 8px 10px;
+  }
+}
 </style>
 </head>
 <body>
@@ -3086,6 +3439,7 @@ function start(seed, diff = 1, name = '林知行') {
     annual: [],
     end: '',
     win: false,
+    inspection: null,
     contact: -1,
     loans: [],
     deck: [],
@@ -3097,14 +3451,15 @@ function start(seed, diff = 1, name = '林知行') {
     ;[s.deck[i], s.deck[j]] = [s.deck[j], s.deck[i]]
   }
   initSociety(s)
+  initLocal(s)
   openQuarter(s)
   return s
 }
 const issueSeason = { 5: 2, 7: 1, 12: 0, 15: 0, 22: 3, 38: 1, 39: 3, 52: 1, 54: 1, 56: 0, 58: 3 }
 function openQuarter(s) {
   Object.assign(s, {
-    ap: 3,
-    orders: 2,
+    ap: ACTIONS,
+    orders: ORDERS,
     opening: s.cash,
     entries: [],
     meeting: null,
@@ -3147,6 +3502,7 @@ function openQuarter(s) {
   }
   s.cards = cards
   prepareSociety(s)
+  openLocal(s)
 }
 function change(s, reason, d = {}) {
   const actual = {}
@@ -3233,7 +3589,9 @@ const permit = (s, ap, orders, cost = 0) =>
           ? '库款不足'
           : ''
 function act(s, op, i, j) {
+  if (op === 'promotion') return completeInspection(s)
   if (s.end) return '任期已结束'
+  if (op === 'respond' || op === 'direction') return localAction(s, op, i, j)
   if (SOCIETY_OPS.includes(op)) return societyAct(s, op, i, j)
   const m = s.meeting,
     t = s.towns[i],
@@ -3300,7 +3658,8 @@ function act(s, op, i, j) {
     })
   if (op === 'fund' && u && !s.worked.includes('f' + i))
     return doIt(0, 1, bureaus[i][0] + '增拨业务费', { cash: -800 }, () => {
-      u.skill = clamp(u.skill + 5)
+      u.team.forEach((m) => (m.skill = clamp(m.skill + 5)))
+      refreshTeamSkill(s, 'unit', i)
       u.budget += 80
       u.risk = clamp(u.risk + 3)
       s.worked.push('f' + i)
@@ -3351,7 +3710,7 @@ function act(s, op, i, j) {
       b.budget += c.extra - (b.extra || 0)
       b.extra = c.extra
       b.head = c.head
-      b.team[0] = { ...b.team[0], name: c.head, skill: c.skill, inspected: true }
+      b.team[0] = { ...b.team[0], name: c.head, skill: c.skill, tenure: 0, inspected: true }
       refreshTeamSkill(s, 'unit', m.unit)
       m.stage = 4
     })
@@ -3658,6 +4017,7 @@ function advance(s) {
         s.towns[t].mood = clamp(s.towns[t].mood + 5)
       }
     }
+  const local = progressLocal(s)
   const spending = s.entries.filter((e) => e.d.cash).map((e) => [e.reason, e.d.cash])
   const { ledger, arrears, stock } = economy(s)
   s.units.forEach((u, i) => {
@@ -3677,7 +4037,7 @@ function advance(s) {
   const riskCount = s.towns.filter((t) => t.risk >= 65).length
   change(s, '基层风险与履职压力', {
     safe: -riskCount,
-    stress: (3 - s.ap) * 2 + s.orders - 5,
+    stress: (ACTIONS - s.ap) * 2 + s.orders - 8,
     trust: (s.co >= 70 ? 1 : 0) - (s.safe < 45 || ratio(s) > 110 ? 2 : 0) - (s.stress > 80 ? 2 : 0),
   })
   societyAdvance(s)
@@ -3744,6 +4104,8 @@ function advance(s) {
   s.logs.unshift({
     q: s.q,
     journal,
+    local,
+    movement: s.migration.total,
     entries: s.entries,
     ledger: [...spending, ...ledger],
     opening: s.opening,
@@ -3769,15 +4131,53 @@ function advance(s) {
       ratio(s) <= 120 &&
       s.trust >= [40, 50, 60][s.diff] &&
       s.personal.risk < 60
-    s.end = s.win
-      ? s.trust >= 78 && targets(s) >= 5
-        ? '履职出色，获任新职'
-        : '通过考核，继续留任'
-      : s.clean < 60 || s.personal.risk >= 60
-        ? '廉政未达标'
-        : '任期届满，调整岗位'
+    if (s.win) {
+      s.inspection = {
+        stage: 'pending',
+        q: s.q,
+        goals: targets(s),
+        trust: s.trust,
+        clean: s.clean,
+        heart: s.heart,
+        safe: s.safe,
+        ratio: ratio(s),
+        co: s.co,
+        personal: s.personal.risk,
+        local: sum(s.local.totals),
+        score: null,
+        promoted: null,
+        result: '',
+      }
+      s.end = '完成任期目标，待上级考察'
+    } else {
+      s.end =
+        s.clean < 60 || s.personal.risk >= 60
+          ? '廉政未达标'
+          : '任期届满，调整岗位'
+    }
   }
   if (!s.end) openQuarter(s)
+}
+function completeInspection(s) {
+  if (!s.inspection || s.inspection.stage !== 'pending')
+    return '当前没有待完成的上级考察'
+  const promoted = s.trust >= 78 && targets(s) >= 5
+  const score = Math.round(
+    targets(s) * 12 +
+      s.trust * 0.45 +
+      s.clean * 0.2 +
+      s.heart * 0.2 +
+      s.co * 0.15 -
+      Math.max(0, ratio(s) - 100) * 0.3 -
+      s.personal.risk * 0.4 +
+      Math.min(20, sum(s.local.totals) * 0.4),
+  )
+  s.inspection.stage = 'done'
+  s.inspection.promoted = promoted
+  s.inspection.score = score
+  s.inspection.result = promoted ? '拟任市委常委、副市长' : '继续留任县委书记'
+  s.end = promoted ? '履职出色，获任新职' : '通过考核，继续留任'
+  return ''
 }
 function restore(raw) {
   if (!raw || typeof raw !== 'object' || /[<>]/.test(JSON.stringify(raw)))
@@ -3805,8 +4205,8 @@ function restore(raw) {
     s?.version !== 5 ||
     !valid(s.q, 21) ||
     !valid(s.diff, 3) ||
-    !valid(s.ap, 4) ||
-    !valid(s.orders, 3) ||
+    !valid(s.ap, ACTIONS + 1) ||
+    !valid(s.orders, ORDERS + 1) ||
     !valid(s.seed, 4294967296) ||
     !g ||
     !['land', 'use', 'site', 'ore'].every((k) => list(g[k], GN) && g[k].every(Number.isInteger)) ||
@@ -3898,6 +4298,7 @@ function restore(raw) {
     ) ||
     !s.logs.every(
       (l) =>
+        validLocalReport(l) &&
         entries(l.entries) &&
         Array.isArray(l.ledger) &&
         l.ledger.every((r) => Array.isArray(r) && Number.isFinite(r[1])) &&
@@ -3912,6 +4313,7 @@ function restore(raw) {
   )
     throw Error('存档中的县域数据不完整')
   initSociety(s)
+  restoreLocal(s)
   return s
 }
 
@@ -4191,6 +4593,10 @@ function prepareSociety(s) {
 
 // 季度末的个人账本、工资与开支、身体风险积累与线索提示。
 function societyAdvance(s) {
+  for(const org of [...s.units,...s.towns])for(const member of org.team){
+    member.tenure=(member.tenure??0)+1
+    if(s.q%4===3)member.age++
+  }
   const p = s.personal,
     net = p.salary - p.expense
   p.wallet = Number(Math.max(0, p.wallet + net).toFixed(1))
@@ -4211,7 +4617,7 @@ function societyAdvance(s) {
 function societyMigrate(s, growth) {
   const gap = sum(prospects(s).map((x) => x.gap)),
     rows = s.towns.map((t, i) => {
-      const job = (t.self - 55) / 6 + (t.skill - 70) / 6,
+      const pull=localPull(s,i), job = (t.self - 55) / 6 + (t.skill - 70) / 6,
         mood = (t.mood - 64) / 3,
         service = -gap / 10,
         risk = -(t.risk - 20) / 8,
@@ -4223,7 +4629,7 @@ function societyMigrate(s, growth) {
         seat = i === 0 ? 25 : i === 1 ? 8 : i < 4 ? -4 : -8,
         noise = (randomAt(s, 410 + i) - 0.5) * 30
       const reasons = [
-        ['就业与财政', job],
+        ['近期竣工项目',pull],['就业与财政', job],
         ['群众满意度', mood],
         ['公共服务', service],
         ['治理风险', risk],
@@ -4236,11 +4642,12 @@ function societyMigrate(s, growth) {
       ]
         .map(([label, value]) => [label, Number(value.toFixed(1))])
         .sort((a, b) => Math.abs(b[1]) - Math.abs(a[1]))
-      return { name: atlas[i][0], move: clamp(Math.round(job + mood + service + risk + eco + safe + income + growthPull + county + seat + noise), -180, 220), pop: t.pop, reasons }
+      return { name: atlas[i][0], move: clamp(Math.round(pull + job + mood + service + risk + eco + safe + income + growthPull + county + seat + noise), -180, 220), pop: t.pop, reasons }
     })
   rows.forEach((row, i) => {
     const t = s.towns[i]
-    t.pop = clamp(t.pop + row.move, 5000, 250000)
+    row.move=clamp(t.pop + row.move, 5000, 250000)-t.pop
+    t.pop+=row.move
     t.mood = clamp(t.mood + Math.sign(s.heart - t.mood))
     t.risk = clamp(t.risk + (t.petitions > 6 ? 3 : 1) - Math.round((teamIntegrity(s, 'town', i) - 70) / 8))
     t.self = clamp(t.self + Math.sign(row.move))
@@ -4342,7 +4749,7 @@ function societyAct(s, op, i, j) {
       team = teamOf(s, kind, idx)
     if (team.some((m) => m.name === c.name)) return '该人选已在班子中'
     return societySpend(s, 1, 0, 0, '县委常委会研究 · ' + societyTitle(kind, idx) + ' · ' + c.name + '任' + SOCIETY_ROLES[kind][slot], {}, () => {
-      team[slot] = { ...c, role: SOCIETY_ROLES[kind][slot], inspected: true }
+      team[slot] = { ...c, tenure:0, role: SOCIETY_ROLES[kind][slot], inspected: true }
       if (slot === 0 && kind === 'town') s.towns[idx].head = c.name
       refreshTeamSkill(s, kind, idx)
       s.cadreSerial++
@@ -4362,13 +4769,489 @@ function societyAct(s, op, i, j) {
         s.worked.push(key)
         s.discipline.talks++
       })
-    return societySpend(s, 0, 1, 450, '专项巡察 · ' + title, { clean: 2, co: -1 }, () => {
+    return societySpend(s, 0, 1, 450, '专项巡察 · ' + title, { cash:-450, clean: 2, co: -1 }, () => {
       obj.risk = clamp(obj.risk - 18)
       s.worked.push(key)
       s.discipline.patrols++
     })
   }
   return '本季无法办理，请检查条件'
+}
+
+// 县里只决定方向。日常工程使用乡镇自有经费，额外扶持才走县级账本。
+const ACTIONS = 6,
+  ORDERS = 3
+const priorities = [
+  ['均衡发展', '各乡镇根据短板选项目，所有工程每季多推进 2 个百分点。', 'link'],
+  ['产业就业', '优先选产业项目。验收后增加税收和收入，新增生产也带来排放。', 'trend'],
+  ['公共服务', '优先补学位、医疗和养老缺口，增加服务容量和属地满意度。', 'people'],
+  ['生态修复', '优先治理水系和矿山，改善生态，降低属地风险。', 'leaf'],
+  ['安全韧性', '优先保障交通、防汛和消防，改善安全，降低属地风险。', 'shield'],
+]
+// 工程名、主管部门、公共服务编号。工程编号 1–4 与县级方向一致。
+const localPlans = [
+  [
+    ['老街商铺改造', 1],
+    ['城南托育站', 2, 0],
+    ['内河雨污分流', 8],
+    ['老城消防通道', 11],
+  ],
+  [
+    ['园区实训车间', 5],
+    ['夜班职工诊所', 3, 1],
+    ['工业尾水回用', 7],
+    ['货运分流路', 9],
+  ],
+  [
+    ['石材边角料工坊', 5],
+    ['矿区康复站', 3, 1],
+    ['废矿梯田复垦', 6],
+    ['边坡监测站', 11],
+  ],
+  [
+    ['古巷非遗工坊', 1],
+    ['水乡阅览室', 2, 7],
+    ['河埠生态缓冲带', 7],
+    ['古街电网更新', 8],
+  ],
+  [
+    ['梯田农机服务社', 4],
+    ['山村寄宿食堂', 2, 0],
+    ['梯田节水灌渠', 10],
+    ['校车候车亭', 9],
+  ],
+  [
+    ['林下菌菇基地', 4],
+    ['山村互助养老点', 3, 2],
+    ['水源林保育', 6],
+    ['林区防火水池', 11],
+  ],
+  [
+    ['稻虾分拣中心', 4],
+    ['村级供水加压站', 10, 3],
+    ['鱼塘尾水净化', 7],
+    ['危旧农房加固', 8],
+  ],
+  [
+    ['渔港制冰车间', 5],
+    ['渡口卫生室', 3, 1],
+    ['越冬鸟滩修复', 7],
+    ['堤岸应急照明', 11],
+  ],
+]
+const workName = (i, p) => localPlans[i][p.type - 1][0] + (p.phase > 1 ? ' · 第' + p.phase + '期' : '')
+const workStage = (n) =>
+  n >= 100 ? '已验收' : n >= 85 ? '验收准备' : n >= 35 ? '施工' : n >= 15 ? '筹备' : '立项'
+function nextWork(s, i, previous) {
+  const t = s.towns[i],
+    L = s.local,
+    finished = previous?.finished || []
+  const startType = [2, 1, 3, 1, 4, 2, 3, 4][i]
+  const scores = [1, 2, 3, 4].map((k) => {
+    const need = [
+      0,
+      Math.max(0, 60 - t.self),
+      Math.max(0, 75 - t.mood) * 2,
+      Math.max(0, 80 - s.eco) * 2,
+      Math.max(0, 70 - s.safe) + t.risk / 3,
+    ][k]
+    return k === previous?.type
+      ? -1
+      : need + randomAt(s, 1100 + 4 * i + k) * 30 + (k === L.focus ? 55 : 0)
+  })
+  const type = previous ? scores.indexOf(Math.max(...scores)) + 1 : startType
+  return {
+    type,
+    phase: 1 + finished.filter((p) => p.type === type).length,
+    progress: 0,
+    started: s.q,
+    last: 0,
+    note: '乡镇已立项',
+    finished,
+  }
+}
+function initLocal(s) {
+  s.local = {
+    focus: 0,
+    changed: false,
+    sites: [],
+    visits: [],
+    townQueue: [],
+    unitQueue: [],
+    totals: [0, 0, 0, 0, 0],
+  }
+  s.local.sites = atlas.map((_, i) => nextWork(s, i))
+}
+const localIssues = [
+  [
+    '设备排期冲突',
+    '供应商只能先交半批设备。等齐再装会错过工期，分批进场又要多付运费。',
+    '增派运输车辆',
+    '协调邻镇共用车队',
+    '按原班次分批进场',
+  ],
+  [
+    '施工遇到旧管线',
+    '试挖时发现旧管线，村民担心停水。施工队想请县里派人复核图纸。',
+    '加做管线勘测',
+    '请水务局联合踏勘',
+    '绕开争议地段',
+  ],
+  [
+    '谁来管后续运营',
+    '场地已经谈好，村里却没有合适的人接手。几名返乡青年愿意试一试。',
+    '支持本地岗位培训',
+    '协调部门派员带教',
+    '由现有人员兼管',
+  ],
+  [
+    '村民要求调整选址',
+    '公示后收到了两份联名信。有几户担心施工车辆经过家门，想改一改出入口。',
+    '增设便道和隔音设施',
+    '组织现场协商',
+    '按时段限行施工',
+  ],
+  [
+    '材料复检有分歧',
+    '两批材料的检测数据对不上。监理建议复检，工地却在等着开工。',
+    '委托独立复检',
+    '请主管部门交叉核验',
+    '原单位复核后施工',
+  ],
+  [
+    '配套资金未到位',
+    '合作方的资金还没到，乡里想先做基础工程。再等一季，工人可能就散了。',
+    '补助先期工程',
+    '协调分段验收',
+    '按自有资金分期做',
+  ],
+]
+const unitBriefs = [
+  ['预算执行偏慢', '拨款和实际工程量没对上，能否按验收节点重新排款？', '安排现场财评', '复核付款节点'],
+  ['立项材料退回', '两份建设清单用了不同的统计口径，审批卡了两周。', '派项目专班进驻', '合并审查材料'],
+  [
+    '学校周边施工',
+    '施工车辆和学生上学时间重叠，校长担心孩子过马路。',
+    '增设临时通学路',
+    '协调错峰通行',
+  ],
+  [
+    '工地缺急救点',
+    '最近的卫生室骑车也要二十分钟，工人问能不能派人巡诊。',
+    '配备流动医疗点',
+    '协调卫生院轮值',
+  ],
+  ['农忙人手短缺', '村里熟练工都回田里了，项目和收成两头都不能耽搁。', '购买农机服务', '跨村调配工人'],
+  ['设备调试卡壳', '设备已经到场，本地懂调试的人还在别的项目上。', '请技术人员驻场', '安排短期轮训'],
+  ['用地边界复核', '地籍图与现场界桩差了一截，乡镇不敢贸然施工。', '补做现场测绘', '请邻村共同核界'],
+  ['下游水体浑浊', '工地排水口附近有泥沙，村民要求公布检测结果。', '增设沉淀设施', '组织联合监测'],
+  ['施工图需要调整', '雨后发现地基松软，技术组要求补做承载力验证。', '追加地基检测', '协调设计复核'],
+  ['大车进村难', '最后一个弯道太急，大车过不去，材料堆在路边。', '修临时转运场', '协调小车转运'],
+  ['汛期排水吃紧', '一场急雨就淹了便道，工地附近还连着灌溉渠。', '加设临时泵站', '调整轮灌时段'],
+  [
+    '应急演练暴露盲区',
+    '昨晚演练，后山收不到通知，最远的工棚晚了十分钟才撤离。',
+    '补齐应急通信设备',
+    '调整值守点位',
+  ],
+]
+const followupBriefs = [
+  [
+    '工人工资结算',
+    '分包队的结算单还没签回来。工人问，能不能赶在节前结清？',
+    '拨付应急周转款',
+    '召集各方当面核账',
+  ],
+  ['几个项目抢工期', '县里的两处工程同时开工，都要借同一台吊机。', '短租外县设备', '合并排班'],
+  [
+    '学校午休受扰',
+    '家长反映午间打桩声音太响，低年级的孩子趴在桌上睡不着。',
+    '安装隔音屏',
+    '重排高噪工序',
+  ],
+  [
+    '临时宿舍饮水难',
+    '宿舍供水不稳，工人要走到村口取水，卫生院也担心水质。',
+    '铺临时供水管',
+    '安排集中送水',
+  ],
+  ['运料占了晒谷场', '村里收粮在即，村民希望施工队尽快腾出场地。', '另租堆料场', '划区分时使用'],
+  ['工地用电紧张', '邻近几家小厂订单增加，线路同时带不动那么多机器。', '增设配电设备', '协调错峰生产'],
+  ['复垦表土无处存放', '开挖的表土要留着回填，原定堆放点下雨就积水。', '修建临时堆场', '借用邻村库场'],
+  [
+    '工地扬尘投诉',
+    '沿线住户说晾在阳台的衣服总是落一层灰，想请我们处理。',
+    '增设喷淋设施',
+    '安排洒水清扫',
+  ],
+  ['无障碍通行', '现场踏勘时，居民提到围挡挤占了轮椅通道。', '修建临时坡道', '调整围挡位置'],
+  [
+    '公交要不要绕行',
+    '施工占了半幅路，首班车经常误点，附近几个村的乘客都在等答复。',
+    '增开接驳小巴',
+    '调整临时停靠点',
+  ],
+  [
+    '老水管漏损',
+    '试压发现附近一段老管网在漏水，正好能和这次工程一起修。',
+    '同步更新管网',
+    '安排分段检修',
+  ],
+  [
+    '夜间消防值守',
+    '工棚住进了外地施工队，夜里只有一个人巡查，村干部放心不下。',
+    '增设微型消防站',
+    '联动村里巡防队',
+  ],
+]
+function drawLeader(s, key, count, skip = -1) {
+  const queue = s.local[key]
+  if (!queue.length) {
+    const items = range(count, (i) => i)
+    for (let n = count - 1; n > 0; n--) {
+      const j = Math.floor(randomAt(s, 1400 + count * 10 + n) * (n + 1))
+      ;[items[n], items[j]] = [items[j], items[n]]
+    }
+    queue.push(...items)
+  }
+  if (queue[0] === skip) queue.push(queue.shift())
+  return queue.shift()
+}
+function openLocal(s) {
+  const L = s.local
+  L.changed = false
+  L.sites = L.sites.map((p, i) => (p.progress === 100 ? nextWork(s, i, p) : p))
+  const visits = []
+  function invite(isTown) {
+    const unit = isTown ? -1 : drawLeader(s, 'unitQueue', 12, visits[1]?.unit)
+    let town
+    if (isTown) town = drawLeader(s, 'townQueue', 8, visits[0]?.town)
+    else {
+      const picks = L.sites.map(
+        (p, i) =>
+          (localPlans[i][p.type - 1][1] === unit ? 2 : 0) +
+          randomAt(s, 1600 + unit * 8 + i) -
+          (visits.some((r) => r.town === i) ? 4 : 0),
+      )
+      town = picks.indexOf(Math.max(...picks))
+    }
+    const last = s.logs
+      .find((l) => l.local?.visits.some((r) => r.unit === unit && (unit >= 0 || r.town === town)))
+      ?.local.visits.find((r) => r.unit === unit && (unit >= 0 || r.town === town))
+    const choices = range(localIssues.length, (i) => i).filter(
+      (i) => i !== last?.problem && !visits.some((r) => r.unit < 0 && r.problem === i),
+    )
+    const problem = isTown
+      ? choices[Math.floor(randomAt(s, 1800 + visits.length) * choices.length)]
+      : last?.problem === 0
+        ? 1
+        : 0
+    visits.push({
+      town,
+      unit,
+      problem,
+      choice: null,
+      cost: 360 + Math.floor(randomAt(s, 1810 + visits.length) * 6) * 100,
+    })
+  }
+  invite(true)
+  invite(false)
+  if (randomAt(s, 1820) < 0.5) invite(randomAt(s, 1821) < 0.5)
+  L.visits = visits
+}
+function presenter(s, r) {
+  if (r.speaker) return r.speaker
+  if (r.unit < 0) return s.towns[r.town].head
+  const u = s.units[r.unit]
+  return u.suspended ? u.team[1].name + '（代）' : u.head
+}
+function briefSource(r) {
+  return r.unit < 0 ? atlas[r.town][0] : bureaus[r.unit][0]
+}
+function briefInfo(s, r) {
+  const [title, story, direct, delegate, auto = '按部门常规流程办'] =
+    r.unit < 0 ? localIssues[r.problem] : (r.problem ? followupBriefs : unitBriefs)[r.unit]
+  const t = s.towns[r.town],
+    leader = r.unit < 0 ? t : s.units[r.unit]
+  const risk = leader.risk >= 55
+  const speed = leader.skill >= 75 ? 11 : 8
+  return {
+    title,
+    story,
+    options: [
+      { title: direct, ap: 1, orders: 0, boost: 18, risk: -4, mood: 2, d: { cash: -r.cost } },
+      { title: delegate, ap: 0, orders: 1, boost: speed, risk: -2, mood: 1, d: {} },
+      { title: auto, ap: 0, orders: 0, boost: risk ? -9 : -4, risk: risk ? 3 : 1, mood: 0, d: {} },
+    ],
+  }
+}
+function respond(s, r, choice) {
+  const o = briefInfo(s, r).options[choice],
+    t = s.towns[r.town],
+    owner = r.unit < 0 ? t : s.units[r.unit]
+  const err = permit(s, o.ap, o.orders, -(o.d.cash || 0))
+  if (err) return err
+  s.ap -= o.ap
+  s.orders -= o.orders
+  Object.assign(r, { choice, speaker: presenter(s, r), boost: o.boost, decision: o.title })
+  owner.risk = clamp(owner.risk + o.risk)
+  t.mood = clamp(t.mood + o.mood)
+  if (choice !== 2) change(s, briefSource(r) + ' · ' + r.speaker + '述职 · ' + o.title, o.d)
+  return ''
+}
+function localAction(s, op, i, j) {
+  const L = s.local
+  if (op === 'direction' && priorities[i] && !L.changed && i !== L.focus) {
+    L.focus = i
+    L.changed = true
+    change(s, '全县部署 · ' + priorities[i][0])
+    return ''
+  }
+  if (op === 'respond' && L.visits[i]?.choice === null && [0, 1, 2].includes(j))
+    return respond(s, L.visits[i], j)
+  return '该事项已办结或本季不可调整'
+}
+function workEffects(type) {
+  return [{}, { tax: 450, income: 70, eco: -1 }, { heart: 1 }, { eco: 2 }, { safe: 2 }][type]
+}
+function progressLocal(s) {
+  const L = s.local
+  for (const r of L.visits) if (r.choice === null) respond(s, r, 2)
+  const sites = L.sites.map((p, i) => {
+    const t = s.towns[i],
+      [name, unit, service] = localPlans[i][p.type - 1],
+      u = s.units[unit]
+    const support = sum(L.visits.filter((r) => r.town === i).map((r) => r.boost))
+    const priority = L.focus === 0 ? 2 : L.focus === p.type ? 10 : -2
+    const capacity = Math.round((t.skill + u.skill + s.co + t.self) / 11)
+    const penalty =
+      (u.suspended ? 10 : 0) + (t.risk >= 55 ? 6 : 0) + (s.q % 4 === 1 && p.type !== 4 ? 4 : 0)
+    const aid = s.worked.includes('t' + i) ? 5 : 0
+    const fluctuation = Math.floor(randomAt(s, 1900 + i) * 7) - 3
+    const raw = capacity + priority + support + aid - penalty + fluctuation
+    const inc = clamp(raw, 5, 65)
+    p.last = Math.min(100 - p.progress, inc)
+    p.progress += p.last
+    p.note = [
+      '班子与自筹 ' + capacity,
+      '部署 ' + signed(priority),
+      support ? '述职 ' + signed(support) : '',
+      aid ? '属地专项 +5' : '',
+      u.suspended ? '负责人停职 −10' : '',
+      t.risk >= 55 ? '属地风险 −6' : '',
+      s.q % 4 === 1 && p.type !== 4 ? '汛期 −4' : '',
+      fluctuation ? '现场变化 ' + signed(fluctuation) : '',
+      raw < 5 ? '保底推进 5' : raw > 65 ? '推进上限 65' : '',
+      p.last < inc ? '已达验收进度' : '',
+    ]
+      .filter(Boolean)
+      .join(' · ')
+    if (p.progress === 100) {
+      p.finished.push({ type: p.type, phase: p.phase, q: s.q })
+      L.totals[p.type]++
+      t.mood = clamp(t.mood + (p.type === 2 ? 5 : 2))
+      t.self = clamp(t.self + (p.type === 1 ? 4 : 1))
+      if (p.type >= 3) t.risk = clamp(t.risk - 6)
+      if (service !== undefined) s.bonus[service] += 2
+      change(s, atlas[i][0] + '自筹 · ' + workName(i, p) + '验收', workEffects(p.type))
+    }
+    return { title: workName(i, p), progress: p.progress, last: p.last, note: p.note }
+  })
+  return { focus: L.focus, sites, visits: copy(L.visits) }
+}
+function localPull(s, i) {
+  return sum(
+    s.local.sites[i].finished.filter((f) => s.q - f.q < 4).map((f) => [0, 22, 16, 9, 7][f.type]),
+  )
+}
+function validLocalReport(l) {
+  if (l.local === undefined) return true
+  const L = l.local
+  return (
+    L &&
+    Number.isInteger(l.movement) &&
+    Number.isInteger(L.focus) &&
+    !!priorities[L.focus] &&
+    Array.isArray(L.sites) &&
+    L.sites.length === 8 &&
+    L.sites.every(
+      (p) => typeof p.title === 'string' && Number.isInteger(p.progress) && Number.isInteger(p.last),
+    ) &&
+    Array.isArray(L.visits) &&
+    L.visits.length >= 2 &&
+    L.visits.length <= 3 &&
+    L.visits.every(
+      (r) =>
+        Number.isInteger(r.town) &&
+        atlas[r.town] &&
+        Number.isInteger(r.unit) &&
+        (r.unit === -1 || bureaus[r.unit]) &&
+        typeof r.speaker === 'string' &&
+        typeof r.decision === 'string' &&
+        Number.isInteger(r.boost),
+    )
+  )
+}
+function restoreLocal(s) {
+  if (s.local === undefined) {
+    if (s.ap > 3 || s.orders > 2) throw Error('旧档行动额度无效')
+    initLocal(s)
+    if (!s.end) {
+      s.ap += ACTIONS - 3
+      s.orders += ORDERS - 2
+      openLocal(s)
+    }
+    return
+  }
+  const L = s.local,
+    between = (n, lo, hi) => Number.isInteger(n) && n >= lo && n <= hi
+  const queue = (q, size) =>
+    Array.isArray(q) &&
+    q.length <= size &&
+    new Set(q).size === q.length &&
+    q.every((k) => between(k, 0, size - 1))
+  if (
+    !L ||
+    !between(L.focus, 0, 4) ||
+    typeof L.changed !== 'boolean' ||
+    !queue(L.townQueue, 8) ||
+    !queue(L.unitQueue, 12) ||
+    !Array.isArray(L.sites) ||
+    L.sites.length !== 8 ||
+    !L.sites.every(
+      (p) =>
+        between(p.started, 0, s.q) &&
+        between(p.progress, 0, 100) &&
+        between(p.type, 1, 4) &&
+        between(p.phase, 1, 20) &&
+        between(p.last, 0, 65) &&
+        typeof p.note === 'string' &&
+        Array.isArray(p.finished) &&
+        p.finished.every(
+          (f) => between(f.q, 0, 19) && between(f.type, 1, 4) && between(f.phase, 1, 20),
+        ),
+    ) ||
+    !Array.isArray(L.totals) ||
+    L.totals.length !== 5 ||
+    !L.totals.every(
+      (x, i) =>
+        between(x, 0, 160) &&
+        x === sum(L.sites.map((p) => p.finished.filter((f) => f.type === i).length)),
+    ) ||
+    !Array.isArray(L.visits) ||
+    L.visits.length > 3 ||
+    (!s.end && L.visits.length < 2) ||
+    !L.visits.every(
+      (r) =>
+        between(r.unit, -1, 11) &&
+        between(r.town, 0, 7) &&
+        between(r.problem, 0, 5) &&
+        between(r.cost, 360, 860) &&
+        (r.choice === null ||
+          (between(r.choice, 0, 2) && between(r.boost, -9, 18) && typeof r.decision === 'string')),
+    )
+  )
+    throw Error('属地项目或述职数据损坏')
 }
 
 const paths = {
@@ -4466,7 +5349,17 @@ const bodies = [
   ['县人大', '依法监督', 'bank', 'rust', 'npc'],
   ['县政协', '协商建言', 'chat', 'ochre', 'cppcc'],
 ]
-const layers = ['县域总图', '人口分布', '财政自给', '乡镇风险', '民心指数', '在建项目', '产业分布']
+const layers = [
+  '县域总图',
+  '人口分布',
+  '财政自给',
+  '乡镇风险',
+  '民心指数',
+  '县级在建',
+  '产业分布',
+  '乡镇工程',
+  '人口流动',
+]
 let state,
   tab = 'overview',
   town = 0,
@@ -4514,7 +5407,13 @@ function header() {
       .join('') +
     '</div>' +
     '<div class="options">' +
-    iconBtn('personal', 'wallet', '个人与家庭') +
+    button(
+      'personal',
+      ico('wallet') + (s.personal.offer ? '<i class="signal"></i>' : ''),
+      'iconBtn',
+      false,
+      '个人与家庭',
+    ) +
     iconBtn('discipline', 'shield', '县纪委监委') +
     iconBtn('saves', 'save', '存档与读档') +
     iconBtn('settings', 'gear', '游戏设置') +
@@ -4539,6 +5438,7 @@ function desk() {
       })
       .join('') +
     '</div>' +
+    visitList() +
     `<div class="guide">${button('help', ico('book', 19) + '履职指南' + ico('next', 15), 'guideTitle')}
  <p>${s.end ? '任期已结束。翻开县治日志，回顾这几年的决定。' : s.q ? advice() : ['书记，先看看案头，谁在等你的答复？', '点开顶栏的库款，查看财政账本。', '从右侧认识四套班子，了解各自的职责。', '回到案头，亲自处理或交办一件事。', '别忘了春季县两会。准备好后，推进季度。'][guide]}</p>
  ${!s.q ? '<div class="steps">' + range(5, (i) => '<i class="' + (i <= guide ? 'on' : '') + '"></i>').join('') + button('skip', '跳过引导', 'skip') + '</div>' : button('goals', '查看任期目标 ' + ico('arrow', 16), 'skip')} </div>`
@@ -4578,6 +5478,8 @@ function pinText(i) {
     t.mood + ' 分',
     s.projects.filter((p) => schemes[p.id][1] === i && p.left).length + ' 项',
     atlas[i][3],
+    s.local.sites[i].progress + '%',
+    signed(s.migration.towns[i]?.move || 0) + '人',
   ][layer]
 }
 function mapView() {
@@ -4599,6 +5501,15 @@ function mapView() {
     iconBtn('zoomOut', 'minus', '缩小') +
     iconBtn('resetMap', 'focus', '全图') +
     '</div>' +
+    button(
+      'countyPlan',
+      ico('flag', 18) +
+        '全县部署 <span>' +
+        priorities[state.local.focus][0] +
+        '</span>' +
+        ico('next', 15),
+      'float direction',
+    ) +
     button('grid', ico('grid', 19) + '县城核心区' + ico('next', 16), 'float enter')
   transformMap()
 }
@@ -4632,11 +5543,10 @@ function overview() {
  ${navRow('firms', '地区生产总值', s.gdp + ' 亿', 'trend')}
  ${navRow('economy', '人均收入', fmt(s.income) + ' 元', 'wallet')}
  ${navRow('coop', '班子协同', s.co + ' / 100', 'link')}
- ${navRow('personal', '个人与家庭', '存款 ' + fmt(Number(s.personal.wallet.toFixed(1))) + ' 万', 'wallet')}
- ${navRow('discipline', '县纪委监委', '个人风险 ' + s.personal.risk + ' / 100', 'shield')}
+ ${navRow('countyPlan', '乡镇工程', '已竣工 ' + sum(s.local.totals) + ' 项', 'town')}
  </div>${section('bank', '四套班子')}
  <div class="bodies">${bodies.map(([title, sub, k, color, cmd], i) => button(cmd, `<span class="crest ${color}">${ico(k, 20)}</span><div><b>${title}</b><small>${sub}</small></div><span class="role">${[esc(s.name), '顾明', '周正平', '郑怀远'][i]}</span>${ico('next', 15)}`, 'bodyRow')).join('')}</div>
- ${button('goals', ico('target', 19) + '任期目标 <b>' + targets(s) + ' / 6</b>' + ico('next', 15), 'goalBtn')}`
+ ${button('goals', ico('target', 19) + '任期目标 <b>' + targets(s) + ' / 6</b>' + ico('next', 15), 'goalBtn')}<div class="quickLinks">${button('personal', '个人与家庭') + button('discipline', '纪检监察')}</div>`
 }
 function townDetails() {
   const i = town,
@@ -4646,6 +5556,7 @@ function townDetails() {
   return (
     button('tab:towns', '‹ 全部乡镇', 'back') +
     `<h1>${label}</h1><p>党委书记 · ${headName}　${chip(type, 'green')}</p>
+ ${workTile(i)}
  ${card(row('常住人口', fmt(t.pop) + ' 人') + row('财政自给率', t.self + '%') + row('存量债务', fmt(t.debt) + ' 万') + row('群众满意度', t.mood) + row('执行力', t.skill) + row('风险指数', t.risk) + row('信访待办', t.petitions + ' 件'))}
  <h3>班子成员</h3>
  ${t.team.map((m) => row(m.role + ' · ' + esc(m.name), m.skill + ' / ' + m.integrity)).join('')}
@@ -4666,7 +5577,12 @@ function inspector() {
       : tab === 'town'
         ? townDetails()
         : tab === 'towns'
-          ? atlas.map(([name, , , type], i) => navRow('town:' + i, name, type, 'pin')).join('')
+          ? navRow('countyPlan', '全县部署', priorities[s.local.focus][0], 'flag') +
+            atlas
+              .map(([name], i) =>
+                navRow('town:' + i, name, '工程 ' + s.local.sites[i].progress + '%', 'pin'),
+              )
+              .join('')
           : tab === 'cadres'
             ? '<h3>县级部门</h3>' +
               bureaus
@@ -4725,7 +5641,7 @@ function footer() {
   const points = (k, label, n, max) =>
     `<div class="points">${ico(k, 17)}${label}<span>${range(max, (i) => '<i class="' + (i < n ? 'lit' : '') + '"></i>').join('')}</span><b>${n}/${max}</b></div>`
   el('bottom').innerHTML =
-    `<div class="resources">${points('bolt', '行动点', s.ap, 3) + points('send', '交办', s.orders, 2)}</div>
+    `<div class="resources">${points('bolt', '行动点', s.ap, ACTIONS) + points('send', '交办', s.orders, ORDERS)}</div>
  <nav>${[
    ['party', 'bank', '县委常委会'],
    ['annual', 'flag', '县两会'],
@@ -4880,7 +5796,12 @@ function economyPanel(k) {
       (changes(source) || para('暂无变化。')) +
       (finance ? '<h3>上季资金流水 · 万元</h3>' + ledger(s.logs[0]) : '') +
       navRow('economy', '公共服务与经济运行', '查看', 'trend') +
-      navRow('migration', '人口流动', (s.migration.total > 0 ? '+' : '') + (s.migration.total || 0) + ' 人', 'people'),
+      navRow(
+        'migration',
+        '人口流动',
+        (s.migration.total > 0 ? '+' : '') + (s.migration.total || 0) + ' 人',
+        'people',
+      ),
   )
 }
 function governmentPage(id) {
@@ -5091,6 +6012,13 @@ function unitPage(i) {
     'unit:' + i,
     name,
     para(d) +
+      state.local.visits
+        .map((r, j) =>
+          r.unit === i
+            ? action('brief:' + j, '本季述职 · ' + esc(presenter(state, r)), briefInfo(state, r).title)
+            : '',
+        )
+        .join('') +
       card(
         row('负责人', esc(u.head) + (u.suspended ? ' · 停职待查' : '')) +
           row('季度预算', u.budget + ' 万') +
@@ -5136,7 +6064,12 @@ function projects() {
   show(
     'projects',
     '政策与项目',
-    action('gov', '重点项目 · 政府常务会', '立项、审议与实施') +
+    action(
+      'countyPlan',
+      '全县部署 · ' + priorities[s.local.focus][0],
+      '查看八乡镇自筹项目和进度，调整全县发展方向。',
+    ) +
+      action('gov', '重点项目 · 政府常务会', '立项、审议与实施') +
       action('grid', '县城核心区', '调整用地、建设设施、查看消防覆盖') +
       '<h3>项目台账</h3>' +
       (s.projects
@@ -5199,7 +6132,8 @@ function reportPanel(index) {
   show(
     'report',
     dates(l.q) + ' · 季报',
-    para(l.journal) +
+    localReport(l) +
+      para(l.journal) +
       (y
         ? card(
             '<h3>年度考核 · 达标 ' +
@@ -5243,6 +6177,11 @@ function forecast(s) {
   return card(
     '<h3>季末推演</h3>' +
       row('预计结余', fmt(future.cash) + ' 万') +
+      row('预计人口净流动', signed(future.migration.total) + ' 人') +
+      row(
+        '乡镇工程预计竣工',
+        future.logs[0].local.sites.filter((p) => p.progress === 100).length + ' 项',
+      ) +
       row('民心变化', bounds('heart')) +
       row('安全变化', bounds('safe')) +
       row('生态变化', bounds('eco')) +
@@ -5255,6 +6194,14 @@ function forecast(s) {
 function general(id, i) {
   const s = state
   switch (id) {
+    case 'brief':
+      return briefPanel(i)
+    case 'countyPlan':
+      return localBoard()
+    case 'priorities':
+      return directionPanel()
+    case 'site':
+      return sitePanel(i)
     case 'event':
       return showEvent(i)
     case 'personal':
@@ -5404,11 +6351,27 @@ function general(id, i) {
           (s.meeting && [1, 2, 3].includes(s.meeting.stage)
             ? para('本季议题尚未完成，下季需重新申报，上级评价 −1。')
             : '') +
+          (s.local.visits.some((r) => r.choice === null)
+            ? '<h3>未批示的述职将由属地自办</h3>' +
+              s.local.visits
+                .map((r, j) =>
+                  r.choice === null
+                    ? navRow(
+                        'brief:' + j,
+                        briefSource(r) + ' · ' + esc(presenter(s, r)),
+                        signed(briefInfo(s, r).options[2].boost) + '%',
+                        'chat',
+                      )
+                    : '',
+                )
+                .join('')
+            : '') +
           forecast(s) +
           para('库款 ' + fmt(s.cash) + ' 万 · 安全 ' + s.safe + ' · 协同 ' + s.co + '。' + advice()) +
           primary('settle', s.q === 19 ? '确认结束任期' : '确认结算，进入' + dates(s.q + 1)),
       )
-    case 'end':
+    case 'end': {
+      const inspection = s.inspection
       return show(
         id,
         '任期总结 · ' + s.end,
@@ -5418,10 +6381,13 @@ function general(id, i) {
             s.q +
             ' 季，验收了 ' +
             s.projects.filter((p) => !p.left).length +
-            ' 个项目，留下债务 ' +
+            ' 个县级项目。乡镇自主验收 ' +
+            sum(s.local.totals) +
+            ' 项，留下债务 ' +
             money(s.debt) +
             '。',
         ) +
+          localHonors(s, true) +
           para(s.logs.at(0)?.journal || '') +
           card(
             '<h3>留在溪桥的事</h3>' +
@@ -5446,15 +6412,42 @@ function general(id, i) {
           card(
             '<h3>个人与家庭</h3>' +
               row('个人存款', fmt(Number(s.personal.wallet.toFixed(1))) + ' 万') +
-              row('住房 / 车辆', (s.personal.house ? '有' : '无') + ' / ' + (s.personal.car ? '有' : '无')) +
+              row(
+                '住房 / 车辆',
+                (s.personal.house ? '有' : '无') + ' / ' + (s.personal.car ? '有' : '无'),
+              ) +
               row('个人廉政风险', s.personal.risk + ' / 100') +
               row('违纪所得', fmt(Number(s.personal.illicit.toFixed(1))) + ' 万'),
           ) +
+          (inspection
+            ? card(
+                '<h3>上级考察 · ' +
+                  (inspection.stage === 'done' ? '结果' : '市委考察组') +
+                  '</h3>' +
+                  para(
+                    inspection.stage === 'done'
+                      ? inspection.promoted
+                        ? '市委考察组完成谈话、测评和实绩核查，建议进一步使用。'
+                        : '市委考察组完成谈话、测评和实绩核查，建议继续留任。'
+                      : '任期目标已完成。市委组织部考察组进驻溪桥县，对任期实绩、民主测评、廉政情况和个人事项进行考察。',
+                  ) +
+                  row('考察对象', esc(s.name) + ' · 县委书记') +
+                  row('任期目标', inspection.goals + ' / 6 项达标') +
+                  row('上级评价 / 班子协同', inspection.trust + ' / ' + inspection.co) +
+                  row('廉政 / 个人风险', inspection.clean + ' / ' + inspection.personal) +
+                  row('债务率 / 安全', inspection.ratio + '% / ' + inspection.safe) +
+                  row('乡镇工程验收', inspection.local + ' 项') +
+                  (inspection.stage === 'pending'
+                    ? primary('do:promotion', '接受组织考察')
+                    : row('考察评分', inspection.score) + row('考察结论', inspection.result)),
+              )
+            : '') +
           goalPanel() +
           action('logs', '翻阅县治日志') +
           action('retry', '重试上一季') +
-          primary('new', '开始新任期'),
+          (inspection?.stage === 'pending' ? '' : primary('new', '开始新任期')),
       )
+    }
     case 'about':
     case 'help':
       return show(
@@ -5471,10 +6464,12 @@ function general(id, i) {
             '看案头 · 点击来报，了解属地和逾期后果。',
             '看账本 · 点击顶栏指标，查看财政和变动原因。',
             '认识四套班子 · 县委定方向、政府落实、人大监督、政协协商。',
-            '处理来报 · 每季有 3 个行动点、2 次交办。可以暂缓，但要承担后果。',
+            '处理来报 · 每季有 6 个行动点、3 次交办。案头未办会产生后果，未批示的述职由当地自办。',
+            '全县部署 · 每季可免费改一次发展方向。乡镇自行选项、施工和验收，需要协调时由负责人来述职。',
             '干部与班子 · 在“干部”页考察、任免乡镇和部门班子成员。',
             '个人与家庭 · 查看个人存款、家庭开支、个人廉政风险和人情请托。',
             '县纪委监委 · 廉政谈话、专项巡察、主动说明并退缴违纪所得。',
+            '任期考察 · 完成目标并通过底线后，市委考察组进驻；评价突出者可能升任。',
             '推进季度 · 春季先开县两会，冬季看年度考核。',
           ]
             .map((x, j) => para(j + 1 + '　' + x))
@@ -5538,8 +6533,13 @@ function showCadreByPack(p) {
     show(
       'cadre',
       title + ' · 任免',
-      card(row('现任', esc(current.name)) + row('执行力 / 操守', current.skill + ' / ' + current.integrity)) +
-        para('局长（单位正职）继续走现行程序：组织部考察 → 县委常委会研究 → 县长提请 → 县人大任命。现有风险不因换人清零。') +
+      card(
+        row('现任', esc(current.name)) +
+          row('执行力 / 操守', current.skill + ' / ' + current.integrity),
+      ) +
+        para(
+          '局长（单位正职）继续走现行程序：组织部考察 → 县委常委会研究 → 县长提请 → 县人大任命。现有风险不因换人清零。',
+        ) +
         action('unit:' + idx, '进入现行任免程序', '查看组织部考察、常委会研究和人大任命') +
         back,
     )
@@ -5559,7 +6559,9 @@ function showCadreByPack(p) {
         esc(c.origin) +
         '</b></div>' +
         row('特点', esc(c.style) + ' · ' + (inspected ? '操守 ' + c.integrity : '待考察')) +
-        (inspected ? row('考察评价', esc(c.focus) + ' · 执行力 ' + c.skill) : para('尚未完成组织部考察，能力和操守暂不公开。')) +
+        (inspected
+          ? row('考察评价', esc(c.focus) + ' · 执行力 ' + c.skill)
+          : para('尚未完成组织部考察，能力和操守暂不公开。')) +
         (inspected
           ? action(
               'do:appointCadre:' + p + ':' + j,
@@ -5587,7 +6589,9 @@ function showCadreByPack(p) {
         row('年龄 / 来源', current.age + ' 岁 · ' + esc(current.origin)),
     ) +
       (kind === 'town' && slot === 0 ? para('党委书记由县委常委会研究决定。') : '') +
-      (kind === 'town' && slot === 1 ? para('镇长按程序由镇人大选举；本作简化为县委提名、镇人大确认。') : '') +
+      (kind === 'town' && slot === 1
+        ? para('镇长按程序由镇人大选举；本作简化为县委提名、镇人大确认。')
+        : '') +
       '<h3>候选人</h3>' +
       candidates +
       back,
@@ -5626,7 +6630,11 @@ function personalPage() {
               esc(offer.title) +
               '</h3>' +
               para(esc(offer.story)) +
-              para('对方留下了 ' + offer.amount + ' 万元。收下后计入个人存款和违纪所得；退回或报告组织不取分文。') +
+              para(
+                '对方留下了 ' +
+                  offer.amount +
+                  ' 万元。收下后计入个人存款和违纪所得；退回或报告组织不取分文。',
+              ) +
               action(
                 'do:takeOffer',
                 '收下',
@@ -5643,7 +6651,12 @@ function personalPage() {
           )
         : para('本季没有收到请托。')) +
       '<h3>个人财物</h3>' +
-      action('do:buyHouse', '购置住房 · 80 万', '个人存款 −80 万，压力 −6。', p.house || p.wallet < 80) +
+      action(
+        'do:buyHouse',
+        '购置住房 · 80 万',
+        '个人存款 −80 万，压力 −6。',
+        p.house || p.wallet < 80,
+      ) +
       action('do:buyCar', '购置车辆 · 18 万', '个人存款 −18 万，压力 −3。', p.car || p.wallet < 18) +
       action('do:rest', '抽空陪伴家人', '1 行动点 · 压力 −18。', !s.ap || s.worked.includes('rest')) +
       '<h3>个人账本</h3>' +
@@ -5655,7 +6668,13 @@ function disciplinePage() {
   const s = state,
     p = s.personal
   const targets = [
-    ...s.units.map((u, idx) => ({ kind: 'unit', idx, name: bureaus[idx][0], head: u.head, risk: u.risk })),
+    ...s.units.map((u, idx) => ({
+      kind: 'unit',
+      idx,
+      name: bureaus[idx][0],
+      head: u.head,
+      risk: u.risk,
+    })),
     ...s.towns.map((t, idx) => ({
       kind: 'town',
       idx,
@@ -5679,7 +6698,12 @@ function disciplinePage() {
         '</span><b>风险 ' +
         r.risk +
         '</b></div>' +
-        action('do:talk:' + pack, '廉政谈话', '1 行动点 · 目标风险 −8，廉政 +1，协同 −1', talked || !s.ap) +
+        action(
+          'do:talk:' + pack,
+          '廉政谈话',
+          '1 行动点 · 目标风险 −8，廉政 +1，协同 −1',
+          talked || !s.ap,
+        ) +
         action(
           'do:patrol:' + pack,
           '专项巡察',
@@ -5705,7 +6729,9 @@ function disciplinePage() {
         row('线索提醒', s.discipline.warnings + ' 次') +
         row('部门负责人停职', s.units.filter((u) => u.suspended).length + ' 人'),
     ) +
-      para('县纪委监委依规依纪依法开展监督。廉政谈话、专项巡察可以减少部门和乡镇风险；个人问题线索来自个人廉政风险的积累。') +
+      para(
+        '县纪委监委依规依纪依法开展监督。廉政谈话、专项巡察可以减少部门和乡镇风险；个人问题线索来自个人廉政风险的积累。',
+      ) +
       (p.risk >= 60
         ? '<p class="warn">个人廉政风险已达到 60。若继续积累到 85，将在季度结算时接受审查调查。</p>'
         : p.risk >= 40
@@ -5765,8 +6791,298 @@ function migrationPage() {
         row('流入 / 流出', '+' + m.inflow + ' / −' + m.outflow) +
         row('全县常住人口', fmt(population(s)) + ' 人'),
     ) +
-      para('人口流动由就业与财政、公共服务缺口、群众满意度、治理风险、生态、安全、收入、经济增速和县域吸引力共同决定。县城与近郊有额外吸引力，边远乡镇通常面对净流出压力。') +
+      para(
+        '人口流动由就业与财政、公共服务缺口、群众满意度、治理风险、生态、安全、收入、经济增速和县域吸引力共同决定。县城与近郊有额外吸引力，边远乡镇通常面对净流出压力。',
+      ) +
       rows,
+  )
+}
+
+function promotionPage() {
+  const s = state,
+    inspection = s.inspection
+  if (!inspection)
+    return show(
+      'promotion',
+      '上级考察',
+      para('当前没有待办或已完成的上级考察记录。') + primary('end', '查看任期总结'),
+    )
+  return show(
+    'promotion',
+    '上级考察 · ' + (inspection.stage === 'done' ? '结果' : '进行中'),
+    card(
+      row('考察组', '市委组织部考察组') +
+        row('考察对象', esc(s.name) + ' · 县委书记') +
+        row('考察评分', inspection.score ?? '') +
+        row('考察结论', inspection.result || '考察中'),
+    ) +
+      para(
+        inspection.promoted
+          ? '市委考察组完成谈话、测评和实绩核查，建议进一步使用。'
+          : '市委考察组完成谈话、测评和实绩核查，建议继续留任。',
+      ) +
+      primary('end', '查看任期总结'),
+  )
+}
+
+function visitList() {
+  const s = state,
+    visits = s.local.visits
+  if (!visits.length) return ''
+  return (
+    '<section class="visits">' +
+    section(
+      'chat',
+      '负责人述职',
+      '<small class="count">' + visits.filter((r) => r.choice === null).length + ' 件待阅</small>',
+    ) +
+    visits
+      .map((r, i) => {
+        const info = briefInfo(s, r),
+          done = r.choice !== null
+        return button(
+          'brief:' + i,
+          `<span class="crest ${r.unit < 0 ? 'teal' : 'blue'}">${ico(done ? 'check' : r.unit < 0 ? 'town' : 'building', 18)}</span>
+  <span class="visitor"><b>${briefSource(r)} · ${esc(presenter(s, r))}</b><small>${done ? '已批 · ' + esc(r.decision) : info.title}</small></span>${ico('next', 15)}`,
+          'visitRow' + (done ? ' resolved' : ''),
+        )
+      })
+      .join('') +
+    '</section>'
+  )
+}
+const workBar = (p) =>
+  `<span class="workBar" role="progressbar" aria-valuenow="${p.progress}" aria-label="工程进度"><i style="width:${p.progress}%"></i></span>`
+function workTile(i, estimate) {
+  const t = state.towns[i],
+    p = state.local.sites[i]
+  return button(
+    'site:' + i,
+    `<div><b>${atlas[i][0]}</b> ${chip(workStage(p.progress), p.progress >= 85 ? 'gold' : 'green')} <strong>${p.progress}%</strong></div>
+ <span>${workName(i, p)}</span>${workBar(p)}<small>${esc(t.head)} · ${priorities[p.type][0]}${estimate ? '　季末预计 ' + estimate.progress + '%' : p.last ? '　上季 +' + p.last + '%' : ''}</small>`,
+    'workTile',
+  )
+}
+function localHonors(s, final = false) {
+  const totals = s.local.totals.slice(1)
+  const goals = [
+    [
+      '城乡并进',
+      '四类工程各验收 9 项',
+      Math.min(...totals),
+      9,
+      '八乡镇各验收 4 项',
+      s.local.sites.every((p) => p.finished.length >= 4),
+    ],
+    ['产业兴县', '产业项目', totals[0], 20, '人均收入达 5 万元', s.income >= 50000],
+    ['民生优先', '公共服务', totals[1], 20, '民心达 90', s.heart >= 90],
+    ['绿水青山', '生态修复', totals[2], 20, '生态达 95', s.eco >= 95],
+    ['平安溪桥', '安全韧性', totals[3], 20, '安全达 95', s.safe >= 95],
+  ]
+  const rows = goals.map(([name, label, value, target, condition, ok], i) => {
+    const earned = value >= target && ok
+    return row(
+      name + ' · ' + (i ? label + ' ' + value + '/' + target : label + '（最低 ' + value + '）'),
+      condition + (earned ? ' · 已达成' : ok ? ' ✓' : ''),
+    )
+  })
+  const count = goals.filter(([, , v, t, , ok]) => v >= t && ok).length
+  const summary = '施政成就 · ' + count + ' / 5'
+  const text = para('按任期结束时的工程验收数和县情评定，不影响通关。') + rows.join('')
+  return final
+    ? card('<h3>' + summary + '</h3>' + text)
+    : '<details><summary>' + summary + '</summary>' + text + '</details>'
+}
+function localBoard() {
+  const s = state,
+    L = s.local
+  const trial = copy(s)
+  if (!s.end) advance(trial)
+  const forecastSites = s.end ? null : trial.logs[0].local.sites
+  const previous = s.logs[0]?.local?.sites.filter((p) => p.progress === 100) || []
+  show(
+    'countyPlan',
+    '全县部署',
+    `<div class="planHeader"><div>${ico('flag')}<b>${priorities[L.focus][0]}</b></div>${button('priorities', '调整方向 ' + ico('next', 15), 'outline', L.changed || !!s.end)}</div>` +
+      para(
+        priorities[L.focus][1] +
+          ' 各乡镇自筹经费，验收后自行接续新项目。' +
+          (L.changed ? '本季已调整，下季可再改。' : '每季可免费调整一次。'),
+      ) +
+      `<div class="boardTotals"><b>${L.sites.length} 个乡镇</b><span>累计验收 ${sum(L.totals)} 项</span><span>本季述职 ${L.visits.length} 件</span></div>
+ <div class="workTiles">${L.sites.map((_, i) => workTile(i, forecastSites?.[i])).join('')}</div>` +
+      (previous.length
+        ? para((s.end ? '末季' : '上季') + '竣工 · ' + previous.map((p) => esc(p.title)).join('、'))
+        : '') +
+      localHonors(s) +
+      navRow('projects', '县级重点项目与政策', '查看', 'folder'),
+    true,
+  )
+}
+function directionPanel() {
+  const L = state.local
+  show(
+    'priorities',
+    '调整发展方向',
+    para(
+      '部署从本季生效，持续到下次调整。专项方向的同类项目每季多推进 10 个百分点，其他项目少推进 2 个百分点。下一轮优先立项，连续两项不会同类。',
+    ) +
+      priorities
+        .map(([name, text], i) =>
+          action(
+            'do:direction:' + i,
+            name + (L.focus === i ? ' · 当前方向' : ''),
+            text,
+            L.focus === i || L.changed || !!state.end,
+          ),
+        )
+        .join('') +
+      button('countyPlan', '返回全县部署', 'outline wide'),
+  )
+}
+function sitePanel(i) {
+  const s = state,
+    p = s.local.sites[i],
+    t = s.towns[i],
+    u = localPlans[i][p.type - 1][1]
+  const history = p.finished
+    .slice()
+    .reverse()
+    .map((f) => row(dates(f.q), workName(i, f)))
+    .join('')
+  show(
+    'site',
+    atlas[i][0] + ' · 自筹项目',
+    button('countyPlan', '‹ 全县部署', 'back') +
+      card(
+        '<h3>' +
+          workName(i, p) +
+          '</h3>' +
+          row(workStage(p.progress) + ' · ' + dates(p.started) + '立项', p.progress + '%') +
+          workBar(p) +
+          row('主责', esc(t.head) + ' · ' + bureaus[u][0]) +
+          row('乡镇 / 部门执行力', t.skill + ' / ' + s.units[u].skill) +
+          row('县级部署', priorities[s.local.focus][0]) +
+          para('上季推进 ' + p.last + ' 个百分点。' + esc(p.note)),
+      ) +
+      para(
+        '验收后 ' +
+          effectText(workEffects(p.type)) +
+          '。' +
+          (p.type === 2 ? '相应公共服务容量 +2。' : '') +
+          '从验收当季起，连续四季提升人口吸引力。',
+      ) +
+      s.local.visits
+        .map((r, j) =>
+          r.town === i
+            ? action(
+                'brief:' + j,
+                briefSource(r) + ' · ' + esc(presenter(s, r)) + '述职',
+                r.decision ? esc(r.decision) : briefInfo(s, r).title,
+              )
+            : '',
+        )
+        .join('') +
+      action(
+        'confirm:town:' + i,
+        '交办属地专项',
+        '1 次交办、650 万，额外推进 5 个百分点并协调属地难题。',
+        s.worked.includes('t' + i) || !s.orders || s.cash < 650 || !!s.end,
+      ) +
+      navRow('team:' + (100 + i), '乡镇班子', esc(t.head), 'people') +
+      navRow('unit:' + u, '协作部门', bureaus[u][0], 'building') +
+      (history ? '<h3>验收记录</h3>' + history : ''),
+  )
+}
+function briefPanel(i) {
+  const s = state,
+    r = s.local.visits[i],
+    p = s.local.sites[r.town],
+    org = r.unit < 0 ? s.towns[r.town] : s.units[r.unit]
+  const info = briefInfo(s, r),
+    t = s.towns[r.town],
+    head = org.team[org.suspended ? 1 : 0]
+  const context =
+    r.unit < 0
+      ? '本地群众满意度 ' + t.mood + '，还有 ' + t.petitions + ' 件信访待办。'
+      : '局里本季预算 ' + fmt(org.budget) + ' 万，风险指数 ' + org.risk + '。'
+  const decision = r.choice !== null
+  show(
+    'brief',
+    info.title,
+    chip(briefSource(r) + ' · ' + esc(presenter(s, r)), 'green') +
+      '　' +
+      (decision ? '批示已记录' : esc(head.role) + ' · ' + esc(head.style)) +
+      '<p class="story">“书记，' +
+      context +
+      atlas[r.town][0] +
+      '的' +
+      workName(r.town, p) +
+      '目前进度是 ' +
+      (s.end ? p.progress - p.last : p.progress) +
+      '%。' +
+      info.story +
+      '”</p>' +
+      (decision
+        ? card(row('办理意见', esc(r.decision)) + row('本季进度修正', signed(r.boost) + ' 个百分点'))
+        : info.options
+            .map((o, k) => {
+              const err = permit(s, o.ap, o.orders, -(o.d.cash || 0))
+              const trial = copy(s)
+              if (!err) {
+                act(trial, 'respond', i, k)
+                advance(trial)
+              }
+              const estimate = err
+                ? ''
+                : '，预计季末进度 ' + trial.logs[0].local.sites[r.town].progress + '%'
+              const cost = [
+                '亲自协调 · 1 行动点 / ' + r.cost + ' 万',
+                '交办 · 1 次额度',
+                '属地自办 · 不占额度',
+              ][k]
+              return action(
+                'do:respond:' + i + ':' + k,
+                o.title,
+                cost +
+                  '　进度 ' +
+                  signed(o.boost) +
+                  ' 个百分点' +
+                  estimate +
+                  '，' +
+                  briefSource(r) +
+                  '风险 ' +
+                  signed(o.risk) +
+                  (o.mood ? '，当地满意度 +' + o.mood : '') +
+                  (err ? '（' + err + '）' : ''),
+                !!err,
+              )
+            })
+            .join('') + para('按当前决定试算，工程进度最高为 100%。未批示的述职按第三项执行。')) +
+      navRow('site:' + r.town, '查看属地项目', atlas[r.town][0], 'town') +
+      navRow('team:' + (r.unit < 0 ? 100 + r.town : r.unit), '查看班子', briefSource(r), 'people'),
+  )
+}
+function localReport(l) {
+  if (!l.local) return ''
+  const L = l.local,
+    finished = L.sites.filter((p) => p.progress === 100)
+  return card(
+    row('全县部署 · ' + priorities[L.focus][0], '人口 ' + signed(l.movement) + ' 人') +
+      row('乡镇自筹工程', finished.length + ' 项竣工 · ' + (8 - finished.length) + ' 项在建') +
+      (finished.length ? para(finished.map((p) => esc(p.title)).join('、')) : '') +
+      '<details><summary>述职批示与各乡镇进度</summary>' +
+      L.visits
+        .map((r) =>
+          row(briefSource(r) + ' · ' + esc(r.speaker), esc(r.decision) + ' ' + signed(r.boost) + '%'),
+        )
+        .join('') +
+      L.sites
+        .map((p, i) =>
+          row(atlas[i][0] + ' · ' + esc(p.title), '+' + p.last + '% → ' + p.progress + '%'),
+        )
+        .join('') +
+      '</details>',
   )
 }
 
@@ -6106,19 +7422,44 @@ function applyAction(op, i, j) {
   const s = state,
     err = act(s, op, i, j)
   if (err) return toast(err)
-  if (['inspect', 'appointCadre', 'takeOffer', 'declineOffer', 'reportOffer', 'buyHouse', 'buyCar', 'talk', 'patrol', 'confess'].includes(op)) {
+  if (op === 'promotion') {
+    render()
+    save()
+    beep()
+    return promotionPage()
+  }
+  if (
+    [
+      'inspect',
+      'appointCadre',
+      'takeOffer',
+      'declineOffer',
+      'reportOffer',
+      'buyHouse',
+      'buyCar',
+      'talk',
+      'patrol',
+      'confess',
+    ].includes(op)
+  ) {
     render()
     save()
     beep()
     if (op === 'inspect') return showCadreByPack(i)
     if (op === 'appointCadre') return showTeamByPack(teamPackFromTarget(i))
-    if (['takeOffer', 'declineOffer', 'reportOffer', 'buyHouse', 'buyCar'].includes(op)) return personalPage()
+    if (['takeOffer', 'declineOffer', 'reportOffer', 'buyHouse', 'buyCar'].includes(op))
+      return personalPage()
     return disciplinePage()
   }
   if (['answer', 'assign'].includes(op) && !s.q && guide < 5) guide = 4
   render()
   save()
   beep()
+  if (op === 'direction') return localBoard()
+  if (op === 'respond') {
+    closeSheet()
+    return toast('已批示 · ' + s.local.visits[i].decision)
+  }
   if (['zone', 'build', 'upgrade'].includes(op)) return gridPanel()
   if (['file', 'vote', 'brief', 'nominate'].includes(op)) return governmentPage('party')
   if (op === 'appoint') return unitPage(s.meeting.unit)
@@ -6181,7 +7522,7 @@ function route(cmd) {
       visit: ['下访包联', '消耗 1 行动点，民心 +2，压力 +3，减少信访，提升当地交办成功率。'],
       town: [
         '交办属地专项',
-        '消耗 1 次交办，支出 650 万，协同 +1。联合办理成功可降低风险，民心 +1，安全 +2。',
+        '消耗 1 次交办，支出 650 万，协同 +1，乡镇工程进度额外 +5 个百分点。联合办理成功可降低风险，民心 +1，安全 +2。',
       ],
       borrow: ['借入周转债', '消耗 1 行动点，借入 1.5 亿元，四季到期，季息 0.8%，上级评价 −2。'],
       repay: ['提前偿债', '消耗 1 行动点，支付 1.5 亿元，上级评价 +2。'],
@@ -6295,6 +7636,8 @@ document.addEventListener('click', (e) => {
 document.addEventListener('keydown', (e) => {
   if (panel.open || e.metaKey || e.ctrlKey || e.altKey) return
   if (['1', '2', '3'].includes(e.key)) showEvent(+e.key - 1)
+  if (['4', '5', '6'].includes(e.key) && state.local.visits[+e.key - 4]) briefPanel(+e.key - 4)
+  if (e.key.toLowerCase() === 'g') localBoard()
   if (e.key.toLowerCase() === 'l') route('logs')
 })
 let dragging = null

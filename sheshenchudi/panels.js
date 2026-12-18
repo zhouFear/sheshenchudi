@@ -132,7 +132,12 @@ function economyPanel(k) {
       (changes(source) || para('暂无变化。')) +
       (finance ? '<h3>上季资金流水 · 万元</h3>' + ledger(s.logs[0]) : '') +
       navRow('economy', '公共服务与经济运行', '查看', 'trend') +
-      navRow('migration', '人口流动', (s.migration.total > 0 ? '+' : '') + (s.migration.total || 0) + ' 人', 'people'),
+      navRow(
+        'migration',
+        '人口流动',
+        (s.migration.total > 0 ? '+' : '') + (s.migration.total || 0) + ' 人',
+        'people',
+      ),
   )
 }
 function governmentPage(id) {
@@ -343,6 +348,13 @@ function unitPage(i) {
     'unit:' + i,
     name,
     para(d) +
+      state.local.visits
+        .map((r, j) =>
+          r.unit === i
+            ? action('brief:' + j, '本季述职 · ' + esc(presenter(state, r)), briefInfo(state, r).title)
+            : '',
+        )
+        .join('') +
       card(
         row('负责人', esc(u.head) + (u.suspended ? ' · 停职待查' : '')) +
           row('季度预算', u.budget + ' 万') +
@@ -388,7 +400,12 @@ function projects() {
   show(
     'projects',
     '政策与项目',
-    action('gov', '重点项目 · 政府常务会', '立项、审议与实施') +
+    action(
+      'countyPlan',
+      '全县部署 · ' + priorities[s.local.focus][0],
+      '查看八乡镇自筹项目和进度，调整全县发展方向。',
+    ) +
+      action('gov', '重点项目 · 政府常务会', '立项、审议与实施') +
       action('grid', '县城核心区', '调整用地、建设设施、查看消防覆盖') +
       '<h3>项目台账</h3>' +
       (s.projects
@@ -451,7 +468,8 @@ function reportPanel(index) {
   show(
     'report',
     dates(l.q) + ' · 季报',
-    para(l.journal) +
+    localReport(l) +
+      para(l.journal) +
       (y
         ? card(
             '<h3>年度考核 · 达标 ' +
@@ -495,6 +513,11 @@ function forecast(s) {
   return card(
     '<h3>季末推演</h3>' +
       row('预计结余', fmt(future.cash) + ' 万') +
+      row('预计人口净流动', signed(future.migration.total) + ' 人') +
+      row(
+        '乡镇工程预计竣工',
+        future.logs[0].local.sites.filter((p) => p.progress === 100).length + ' 项',
+      ) +
       row('民心变化', bounds('heart')) +
       row('安全变化', bounds('safe')) +
       row('生态变化', bounds('eco')) +
@@ -507,6 +530,14 @@ function forecast(s) {
 function general(id, i) {
   const s = state
   switch (id) {
+    case 'brief':
+      return briefPanel(i)
+    case 'countyPlan':
+      return localBoard()
+    case 'priorities':
+      return directionPanel()
+    case 'site':
+      return sitePanel(i)
     case 'event':
       return showEvent(i)
     case 'personal':
@@ -656,11 +687,27 @@ function general(id, i) {
           (s.meeting && [1, 2, 3].includes(s.meeting.stage)
             ? para('本季议题尚未完成，下季需重新申报，上级评价 −1。')
             : '') +
+          (s.local.visits.some((r) => r.choice === null)
+            ? '<h3>未批示的述职将由属地自办</h3>' +
+              s.local.visits
+                .map((r, j) =>
+                  r.choice === null
+                    ? navRow(
+                        'brief:' + j,
+                        briefSource(r) + ' · ' + esc(presenter(s, r)),
+                        signed(briefInfo(s, r).options[2].boost) + '%',
+                        'chat',
+                      )
+                    : '',
+                )
+                .join('')
+            : '') +
           forecast(s) +
           para('库款 ' + fmt(s.cash) + ' 万 · 安全 ' + s.safe + ' · 协同 ' + s.co + '。' + advice()) +
           primary('settle', s.q === 19 ? '确认结束任期' : '确认结算，进入' + dates(s.q + 1)),
       )
-    case 'end':
+    case 'end': {
+      const inspection = s.inspection
       return show(
         id,
         '任期总结 · ' + s.end,
@@ -670,10 +717,13 @@ function general(id, i) {
             s.q +
             ' 季，验收了 ' +
             s.projects.filter((p) => !p.left).length +
-            ' 个项目，留下债务 ' +
+            ' 个县级项目。乡镇自主验收 ' +
+            sum(s.local.totals) +
+            ' 项，留下债务 ' +
             money(s.debt) +
             '。',
         ) +
+          localHonors(s, true) +
           para(s.logs.at(0)?.journal || '') +
           card(
             '<h3>留在溪桥的事</h3>' +
@@ -698,15 +748,42 @@ function general(id, i) {
           card(
             '<h3>个人与家庭</h3>' +
               row('个人存款', fmt(Number(s.personal.wallet.toFixed(1))) + ' 万') +
-              row('住房 / 车辆', (s.personal.house ? '有' : '无') + ' / ' + (s.personal.car ? '有' : '无')) +
+              row(
+                '住房 / 车辆',
+                (s.personal.house ? '有' : '无') + ' / ' + (s.personal.car ? '有' : '无'),
+              ) +
               row('个人廉政风险', s.personal.risk + ' / 100') +
               row('违纪所得', fmt(Number(s.personal.illicit.toFixed(1))) + ' 万'),
           ) +
+          (inspection
+            ? card(
+                '<h3>上级考察 · ' +
+                  (inspection.stage === 'done' ? '结果' : '市委考察组') +
+                  '</h3>' +
+                  para(
+                    inspection.stage === 'done'
+                      ? inspection.promoted
+                        ? '市委考察组完成谈话、测评和实绩核查，建议进一步使用。'
+                        : '市委考察组完成谈话、测评和实绩核查，建议继续留任。'
+                      : '任期目标已完成。市委组织部考察组进驻溪桥县，对任期实绩、民主测评、廉政情况和个人事项进行考察。',
+                  ) +
+                  row('考察对象', esc(s.name) + ' · 县委书记') +
+                  row('任期目标', inspection.goals + ' / 6 项达标') +
+                  row('上级评价 / 班子协同', inspection.trust + ' / ' + inspection.co) +
+                  row('廉政 / 个人风险', inspection.clean + ' / ' + inspection.personal) +
+                  row('债务率 / 安全', inspection.ratio + '% / ' + inspection.safe) +
+                  row('乡镇工程验收', inspection.local + ' 项') +
+                  (inspection.stage === 'pending'
+                    ? primary('do:promotion', '接受组织考察')
+                    : row('考察评分', inspection.score) + row('考察结论', inspection.result)),
+              )
+            : '') +
           goalPanel() +
           action('logs', '翻阅县治日志') +
           action('retry', '重试上一季') +
-          primary('new', '开始新任期'),
+          (inspection?.stage === 'pending' ? '' : primary('new', '开始新任期')),
       )
+    }
     case 'about':
     case 'help':
       return show(
@@ -723,10 +800,12 @@ function general(id, i) {
             '看案头 · 点击来报，了解属地和逾期后果。',
             '看账本 · 点击顶栏指标，查看财政和变动原因。',
             '认识四套班子 · 县委定方向、政府落实、人大监督、政协协商。',
-            '处理来报 · 每季有 3 个行动点、2 次交办。可以暂缓，但要承担后果。',
+            '处理来报 · 每季有 6 个行动点、3 次交办。案头未办会产生后果，未批示的述职由当地自办。',
+            '全县部署 · 每季可免费改一次发展方向。乡镇自行选项、施工和验收，需要协调时由负责人来述职。',
             '干部与班子 · 在“干部”页考察、任免乡镇和部门班子成员。',
             '个人与家庭 · 查看个人存款、家庭开支、个人廉政风险和人情请托。',
             '县纪委监委 · 廉政谈话、专项巡察、主动说明并退缴违纪所得。',
+            '任期考察 · 完成目标并通过底线后，市委考察组进驻；评价突出者可能升任。',
             '推进季度 · 春季先开县两会，冬季看年度考核。',
           ]
             .map((x, j) => para(j + 1 + '　' + x))
@@ -790,8 +869,13 @@ function showCadreByPack(p) {
     show(
       'cadre',
       title + ' · 任免',
-      card(row('现任', esc(current.name)) + row('执行力 / 操守', current.skill + ' / ' + current.integrity)) +
-        para('局长（单位正职）继续走现行程序：组织部考察 → 县委常委会研究 → 县长提请 → 县人大任命。现有风险不因换人清零。') +
+      card(
+        row('现任', esc(current.name)) +
+          row('执行力 / 操守', current.skill + ' / ' + current.integrity),
+      ) +
+        para(
+          '局长（单位正职）继续走现行程序：组织部考察 → 县委常委会研究 → 县长提请 → 县人大任命。现有风险不因换人清零。',
+        ) +
         action('unit:' + idx, '进入现行任免程序', '查看组织部考察、常委会研究和人大任命') +
         back,
     )
@@ -811,7 +895,9 @@ function showCadreByPack(p) {
         esc(c.origin) +
         '</b></div>' +
         row('特点', esc(c.style) + ' · ' + (inspected ? '操守 ' + c.integrity : '待考察')) +
-        (inspected ? row('考察评价', esc(c.focus) + ' · 执行力 ' + c.skill) : para('尚未完成组织部考察，能力和操守暂不公开。')) +
+        (inspected
+          ? row('考察评价', esc(c.focus) + ' · 执行力 ' + c.skill)
+          : para('尚未完成组织部考察，能力和操守暂不公开。')) +
         (inspected
           ? action(
               'do:appointCadre:' + p + ':' + j,
@@ -839,7 +925,9 @@ function showCadreByPack(p) {
         row('年龄 / 来源', current.age + ' 岁 · ' + esc(current.origin)),
     ) +
       (kind === 'town' && slot === 0 ? para('党委书记由县委常委会研究决定。') : '') +
-      (kind === 'town' && slot === 1 ? para('镇长按程序由镇人大选举；本作简化为县委提名、镇人大确认。') : '') +
+      (kind === 'town' && slot === 1
+        ? para('镇长按程序由镇人大选举；本作简化为县委提名、镇人大确认。')
+        : '') +
       '<h3>候选人</h3>' +
       candidates +
       back,
@@ -878,7 +966,11 @@ function personalPage() {
               esc(offer.title) +
               '</h3>' +
               para(esc(offer.story)) +
-              para('对方留下了 ' + offer.amount + ' 万元。收下后计入个人存款和违纪所得；退回或报告组织不取分文。') +
+              para(
+                '对方留下了 ' +
+                  offer.amount +
+                  ' 万元。收下后计入个人存款和违纪所得；退回或报告组织不取分文。',
+              ) +
               action(
                 'do:takeOffer',
                 '收下',
@@ -895,7 +987,12 @@ function personalPage() {
           )
         : para('本季没有收到请托。')) +
       '<h3>个人财物</h3>' +
-      action('do:buyHouse', '购置住房 · 80 万', '个人存款 −80 万，压力 −6。', p.house || p.wallet < 80) +
+      action(
+        'do:buyHouse',
+        '购置住房 · 80 万',
+        '个人存款 −80 万，压力 −6。',
+        p.house || p.wallet < 80,
+      ) +
       action('do:buyCar', '购置车辆 · 18 万', '个人存款 −18 万，压力 −3。', p.car || p.wallet < 18) +
       action('do:rest', '抽空陪伴家人', '1 行动点 · 压力 −18。', !s.ap || s.worked.includes('rest')) +
       '<h3>个人账本</h3>' +
@@ -907,7 +1004,13 @@ function disciplinePage() {
   const s = state,
     p = s.personal
   const targets = [
-    ...s.units.map((u, idx) => ({ kind: 'unit', idx, name: bureaus[idx][0], head: u.head, risk: u.risk })),
+    ...s.units.map((u, idx) => ({
+      kind: 'unit',
+      idx,
+      name: bureaus[idx][0],
+      head: u.head,
+      risk: u.risk,
+    })),
     ...s.towns.map((t, idx) => ({
       kind: 'town',
       idx,
@@ -931,7 +1034,12 @@ function disciplinePage() {
         '</span><b>风险 ' +
         r.risk +
         '</b></div>' +
-        action('do:talk:' + pack, '廉政谈话', '1 行动点 · 目标风险 −8，廉政 +1，协同 −1', talked || !s.ap) +
+        action(
+          'do:talk:' + pack,
+          '廉政谈话',
+          '1 行动点 · 目标风险 −8，廉政 +1，协同 −1',
+          talked || !s.ap,
+        ) +
         action(
           'do:patrol:' + pack,
           '专项巡察',
@@ -957,7 +1065,9 @@ function disciplinePage() {
         row('线索提醒', s.discipline.warnings + ' 次') +
         row('部门负责人停职', s.units.filter((u) => u.suspended).length + ' 人'),
     ) +
-      para('县纪委监委依规依纪依法开展监督。廉政谈话、专项巡察可以减少部门和乡镇风险；个人问题线索来自个人廉政风险的积累。') +
+      para(
+        '县纪委监委依规依纪依法开展监督。廉政谈话、专项巡察可以减少部门和乡镇风险；个人问题线索来自个人廉政风险的积累。',
+      ) +
       (p.risk >= 60
         ? '<p class="warn">个人廉政风险已达到 60。若继续积累到 85，将在季度结算时接受审查调查。</p>'
         : p.risk >= 40
@@ -1017,7 +1127,36 @@ function migrationPage() {
         row('流入 / 流出', '+' + m.inflow + ' / −' + m.outflow) +
         row('全县常住人口', fmt(population(s)) + ' 人'),
     ) +
-      para('人口流动由就业与财政、公共服务缺口、群众满意度、治理风险、生态、安全、收入、经济增速和县域吸引力共同决定。县城与近郊有额外吸引力，边远乡镇通常面对净流出压力。') +
+      para(
+        '人口流动由就业与财政、公共服务缺口、群众满意度、治理风险、生态、安全、收入、经济增速和县域吸引力共同决定。县城与近郊有额外吸引力，边远乡镇通常面对净流出压力。',
+      ) +
       rows,
+  )
+}
+
+function promotionPage() {
+  const s = state,
+    inspection = s.inspection
+  if (!inspection)
+    return show(
+      'promotion',
+      '上级考察',
+      para('当前没有待办或已完成的上级考察记录。') + primary('end', '查看任期总结'),
+    )
+  return show(
+    'promotion',
+    '上级考察 · ' + (inspection.stage === 'done' ? '结果' : '进行中'),
+    card(
+      row('考察组', '市委组织部考察组') +
+        row('考察对象', esc(s.name) + ' · 县委书记') +
+        row('考察评分', inspection.score ?? '') +
+        row('考察结论', inspection.result || '考察中'),
+    ) +
+      para(
+        inspection.promoted
+          ? '市委考察组完成谈话、测评和实绩核查，建议进一步使用。'
+          : '市委考察组完成谈话、测评和实绩核查，建议继续留任。',
+      ) +
+      primary('end', '查看任期总结'),
   )
 }
