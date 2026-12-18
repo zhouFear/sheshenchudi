@@ -1,0 +1,721 @@
+const panel = el('sheet')
+const para = (v) => '<p>' + v + '</p>'
+const action = (cmd, label, desc = '', disabled = false) =>
+  button(
+    cmd,
+    '<span><b>' +
+      label +
+      '</b>' +
+      (desc ? '<small>' + desc + '</small>' : '') +
+      '</span>' +
+      ico('next', 17),
+    'choice',
+    disabled,
+  )
+const primary = (cmd, label, disabled = false) => button(cmd, label, 'primary wide', disabled)
+function show(id, title, html, wide = false) {
+  view = id
+  el('page').innerHTML =
+    `<div class="sheetHead"><h2 id="sheetTitle">${title}</h2>${iconBtn('close', 'close', '关闭')}</div><div class="paper">${html}</div>`
+  panel.className = wide ? 'large' : ''
+  if (!panel.open) panel.showModal()
+  panel.scrollTop = 0
+  panel.querySelector('button').focus({ preventScroll: true })
+}
+function closeSheet() {
+  panel.close()
+  view = ''
+}
+function showEvent(i) {
+  const s = state,
+    c = s.cards[i],
+    e = dossier[c.id]
+  if (!s.q && guide === 0) {
+    guide++
+    desk()
+  }
+  const intro =
+    chip(e.from, 'green') +
+    '　' +
+    atlas[e.town][0] +
+    ' · ' +
+    bureaus[e.unit][0] +
+    (c.origin
+      ? para('上季处理　' + esc(c.origin)) +
+        card(consequence(c).text + ' · ' + effectText(consequence(c).d))
+      : '') +
+    '<p class="story">' +
+    e.story +
+    '</p>' +
+    (e.kind === '时代' ? para('当代背景 · 本作情节虚构，仅用于游戏推演。') : '')
+  const d = e.options[1][1]
+  show(
+    'event:' + i,
+    e.title,
+    intro +
+      (c.done
+        ? card('本季已' + (c.delegated ? '交办，季末反馈' : '亲办') + ' · ' + esc(c.done))
+        : s.end
+          ? ''
+          : `<h3>亲自处理 · 1 行动点</h3>
+ ${e.options.map(([text, eff], j) => action('do:answer:' + i + ':' + j, text, effectText(eff), !!permit(s, 1, 0, -(eff.cash || 0)))).join('')}
+ <h3>交办 · 1 次额度</h3>${action('do:assign:' + i, '委托' + esc(s.units[e.unit].head) + ' · ' + e.options[1][0], (d.cash ? '先支出 ' + -d.cash + ' 万。' : '') + '预计办结率约 ' + Math.round(assignment(s, c) / 5) * 5 + '%，办结后 ' + effectText({ ...d, cash: 0 }) + '。延误则协同 −2、民心 −1。', !!permit(s, 0, 1, -(d.cash || 0)))}
+ <p class="warn">季末未处理　${effectText(e.miss)}</p>${button('close', '暂不处理', 'outline wide')}`),
+  )
+}
+function familyList(s) {
+  return s.families
+    .map((f, i) => {
+      const [name, job, wish] = households[i].split(' ')
+      return `<details><summary>${name} · ${job}　${atlas[f.town][0]}</summary>${row('家庭人口', f.people + ' 人') + row('人均年收入', fmt(f.income) + ' 元') + row('关注 · ' + wish, '满意度 ' + f.mood)}${para(f.memory.slice(-3).map(esc).join('<br>') || '本季暂无走访记录。')}</details>`
+    })
+    .join('')
+}
+function ledger(l) {
+  return l
+    ? card(
+        row('期初库款', fmt(l.opening) + ' 万') +
+          l.ledger.map(([label, v]) => row(esc(label), signed(v) + ' 万')).join('') +
+          row('期末库款', fmt(l.closing) + ' 万'),
+      )
+    : para('首季结束后生成完整收支流水。')
+}
+function changes(entries) {
+  return entries
+    .map((e) => `<div class="record">${esc(e.reason)}<small>${effectText(e.d)}</small></div>`)
+    .join('')
+}
+function economyPanel(k) {
+  const s = state
+  if (!s.q && guide === 1) {
+    guide = 2
+    desk()
+  }
+  const keys = ['cash', 'debt', 'heart', 'eco', 'clean', 'trust']
+  const intro = [
+    '每季税收按年预算收入的四分之一计入，另有转移支付与基金。保障民生、工资、运转，支出还包括部门预算与债务本息。低于 5000 万元将触发支付危机。',
+    '债务率 = 债务余额 ÷ 综合财力。超过 100% 预警，超过 150% 结束任期。每季偿还存量本金 4000 万元并支付 0.8% 利息。',
+    '服务缺口、就业收入、生态、廉政和协同共同影响民心。关注案头的信访与逾期回访。低于 20 会结束任期。',
+    '工业用地、采矿和库存损耗增加环境压力。河道巡护、污染治理和湿地项目可以修复生态。低于 15 会结束任期。',
+    '专项审计与采购公开可改善廉政。部门风险达到 75 会触发案件，未结案会继续扣分。廉政低于 25 或期末低于 60 均无法通过。',
+    '上级评价受到任务、债务、安全和协同影响。年度预算缺席、议题搁置或压力过高会影响履职评价。',
+  ]
+  const key = keys[k]
+  const source = [...(s.end ? [] : s.entries), ...(s.logs[0]?.entries || [])].filter((e) => e.d[key])
+  const finance = k < 2
+  show(
+    'metric:' + k,
+    indicators[key] + ' · 县情账本',
+    para(intro[k]) +
+      (finance
+        ? card(
+            row('可用库款', fmt(s.cash) + ' 万') +
+              row('债务余额', fmt(s.debt) + ' 万') +
+              row('综合财力', fmt(s.tax + 254000) + ' 万') +
+              row('债务率', ratio(s) + '%') +
+              row('周转债到期季', s.loans.map(dates).join('、') || '无'),
+          ) +
+          action(
+            'confirm:borrow',
+            '新增周转债 · 1 行动点',
+            '借入 1.5 亿，四季到期，上级评价 −2。债务率 <120%，限三笔。',
+            s.financed || s.loans.length >= 3 || ratio(s) >= 120,
+          ) +
+          action(
+            'confirm:repay',
+            '提前还债 · 1 行动点',
+            '库款与存量债务各减少 1.5 亿，上级评价 +2。',
+            s.financed || s.cash < 15000,
+          )
+        : '') +
+      '<h3>本季与上季变动</h3>' +
+      (changes(source) || para('暂无变化。')) +
+      (finance ? '<h3>上季资金流水 · 万元</h3>' + ledger(s.logs[0]) : '') +
+      navRow('economy', '公共服务与经济运行', '查看', 'trend'),
+  )
+}
+function governmentPage(id) {
+  const s = state,
+    m = s.meeting,
+    p = agenda(m),
+    personnel = m?.unit !== undefined
+  if (!s.q && guide === 2) {
+    guide++
+    desk()
+  }
+  const phase = m
+    ? { '-1': '暂缓', 1: '待常委会研究', 2: '待人大审议', 3: '待政府实施', 4: '已启动' }[m.stage]
+    : '未提报'
+  const headline = personnel
+    ? card(
+        row(p[0], phase) +
+          para('组织部考察 → 常委会研究 → 县长提请 → 人大任命。部门风险由新任负责人接续整改。'),
+      )
+    : m
+      ? card(
+          row(p[0], phase) +
+            row(atlas[p[1]][0] + ' · ' + bureaus[p[2]][0], fmt(p[3]) + ' 万 / ' + p[4] + ' 季') +
+            para('验收后　' + effectText(p[5])),
+        )
+      : ''
+  const path = personnel
+    ? ''
+    : para('政府提报 → 常委会研究 → 人大审议 → 政府实施。重大项目合计需 2 个行动点，请在本季完成程序。')
+  const follow = () =>
+    m?.stage === 2
+      ? primary('npc', '转县人大常委会审议')
+      : m?.stage === 3
+        ? primary('gov', '交县政府组织实施')
+        : m?.stage === 4
+          ? personnel
+            ? primary('unit:' + m.unit, '查看任命结果')
+            : primary('projects', '查看在建项目')
+          : m?.stage === -1
+            ? para('本季暂缓，下季可重新提报。')
+            : primary('party', '进入常委会讨论')
+  if (id === 'gov')
+    return show(
+      id,
+      '县政府常务会',
+      para('顾明 · 县长　负责提出方案、执行预算和项目验收。') +
+        path +
+        headline +
+        (m
+          ? m.stage === 3
+            ? primary('do:launch', '组织实施 · 1 行动点 / ' + p[3] + ' 万', !s.ap)
+            : follow()
+          : schemes
+              .map(([name, t, u, cost, time, d], i) =>
+                action(
+                  'do:file:' + i,
+                  name + ' · ' + atlas[t][0],
+                  bureaus[u][0] + ' · ' + cost + ' 万 / ' + time + ' 季 · ' + effectText(d),
+                  s.projects.some((x) => x.id === i && !x.annual),
+                ),
+              )
+              .join('')),
+    )
+  if (id === 'party') {
+    const votes = m && (m.votes || opinions(s))
+    return show(
+      id,
+      '县委常委会',
+      path +
+        headline +
+        (!m
+          ? primary('gov', '请县政府提出本季议题') +
+            para('本季可研究一项重点工程。书记末位表态，含书记至少五票赞成且反对少于三票，方可通过。') +
+            members.map(([n, r, f]) => row(r + ' · ' + n, f)).join('')
+          : (m.stage === 1
+              ? action(
+                  'do:brief',
+                  '会前沟通 · 1 次交办',
+                  '韩梅协调，协同 +2，争取保留和反对意见。',
+                  s.briefed || !s.orders,
+                ) +
+                action('cppcc', '听取政协调研意见', '改善共识，大额项目须提供调研材料。', s.consulted)
+              : '') +
+            votes
+              .map((v) =>
+                row(
+                  v.name + ' · ' + v.focus,
+                  chip(v.view, v.view === '赞成' ? 'green' : v.view === '保留' ? 'gold' : 'red'),
+                ),
+              )
+              .join('') +
+            (m.stage === 1
+              ? para('含书记至少五票赞成、少于三票反对方可通过。通过协同 +2，否则暂缓，协同 −2。') +
+                primary('do:vote', '末位表态，支持议案 · 1 行动点', !s.ap)
+              : follow())),
+    )
+  }
+  if (id === 'npc')
+    return show(
+      id,
+      '县人大常委会',
+      para('周正平 · 主任　审查预算、听取专项报告，监督项目实施。') +
+        headline +
+        (m?.stage === 2
+          ? personnel
+            ? primary('do:appoint', '县长提请人大任命 · ' + candidate(m.unit, m.pick).head)
+            : reviewProblem(s)
+              ? para('暂缓审议 · ' + reviewProblem(s)) + action('cppcc', '补充调研材料')
+              : primary('do:review', '提交预算审议 · 廉政 +1')
+          : m
+            ? follow()
+            : para('本季暂无待审工程。')) +
+        action(
+          'do:hearing',
+          '专题询问 · 报告预算执行',
+          '1 行动点 · 廉政 +2，上级评价 +2',
+          s.hearing || !s.ap,
+        ) +
+        action('annual', '县两会 · 年度预算与票决') +
+        ledger(s.logs[0]),
+    )
+  const weakness = prospects(s).sort((a, b) => b.gap - a.gap)[0]
+  show(
+    id,
+    '县政协协商',
+    para('郑怀远 · 主席　听取社情民意，协商形成提案。') +
+      card(
+        '<h3>委员调研 · ' +
+          weakness.label +
+          '服务</h3>' +
+          para(
+            '目前服务缺口为 ' +
+              weakness.gap +
+              ' 个单位。委员建议先听听边远村的声音，尤其要核对老人的出行和就医需求。',
+          ),
+      ) +
+      action(
+        'do:consult',
+        '请委员入户调研 · 1 次交办',
+        '民心 +1，协同 +2，改善常委会共识，补足大额工程的调研材料，增加养老议案票数。',
+        s.consulted || !s.orders,
+      ) +
+      (s.consulted ? para('调研已完成，意见已送交人大和县委。') : '') +
+      (m ? follow() : action('gov', '转政府常务会研究项目')) +
+      action('families', '查看居民回访'),
+  )
+}
+function annualPage() {
+  const s = state
+  const reports = s.annual
+    .slice()
+    .reverse()
+    .map((a) =>
+      card(
+        row(dates(a.q), a.winner < 0 ? '临时预算' : schemes[a.winner][0] + '一期') +
+          (a.votes
+            ? para(
+                '提名 ' +
+                  schemes[a.pick][0] +
+                  ' · 得票前三名<br>' +
+                  a.votes
+                    .slice(0, 3)
+                    .map((v) => schemes[v.i][0] + ' ' + v.v + '票')
+                    .join('，'),
+              )
+            : ''),
+      ),
+    )
+    .join('')
+  show(
+    'annual',
+    '县两会 · 年度民生实事',
+    card(
+      '<h3>政府工作报告</h3>' +
+        para(
+          '顾明报告，全县 ' +
+            fmt(population(s)) +
+            ' 人，生产总值 ' +
+            s.gdp +
+            ' 亿元。今年一般预算收入预计 ' +
+            money(s.tax) +
+            '，债务率 ' +
+            ratio(s) +
+            '%。',
+        ),
+    ) +
+      (annualDue(s)
+        ? para(
+            '县政协征集了 12 项建议。请推荐一项，交代表票决。服务缺口与调研意见也影响票数。最高票项目开办一期，安排总预算的 40%，两季后验收，效果约减半。',
+          ) +
+          schemes
+            .map(([name, t, u, cost, time, d], i) =>
+              action(
+                'pick:' + i,
+                name + ' · ' + atlas[t][0],
+                '一期 ' + Math.round(cost * 0.4) + ' 万 · ' + bureaus[u][0],
+              ),
+            )
+            .join('')
+        : para('每年春季召开一次。')) +
+      reports,
+  )
+}
+function unitPage(i) {
+  const u = state.units[i],
+    [name, , d] = bureaus[i]
+  show(
+    'unit:' + i,
+    name,
+    para(d) +
+      card(
+        row('负责人', esc(u.head) + (u.suspended ? ' · 停职待查' : '')) +
+          row('季度预算', u.budget + ' 万') +
+          row('编制', u.staff + ' 人') +
+          row('执行力', u.skill) +
+          row('风险', u.risk + ' / 100'),
+      ) +
+      para('风险达到 75 时负责人停职，案件拖延将持续损害廉政和项目进度。') +
+      action(
+        'do:fund:' + i,
+        '委托县长增拨业务费',
+        '1 次交办 · 支出 800 万，下季起经费 +80 万 / 季，执行力 +5，风险 +3。',
+        !state.orders || state.worked.includes('f' + i),
+      ) +
+      action(
+        'do:audit:' + i,
+        u.suspended ? '审计结案，安排代理负责人' : '启动专项审计',
+        '1 行动点 · 360 万，风险 −40，廉政 +' + (u.suspended ? 6 : 3) + '，协同 −1。每季一次。',
+        !state.ap || state.audited,
+      ) +
+      '<h3>组织部考察 · 负责人调整</h3>' +
+      para(
+        '占用本季议题。考察消耗 1 次交办，常委会研究消耗 1 行动点。现有风险保留，候选人经费替换前任的岗位增量。',
+      ) +
+      [0, 1]
+        .map((j) => {
+          const c = candidate(i, j)
+          return action(
+            'do:nominate:' + i + ':' + j,
+            '考察' + c.head + ' · 执行力 ' + c.skill,
+            c.focus + '，经费 +' + c.extra + ' 万 / 季。',
+            !!state.meeting || !state.orders || u.suspended || u.head === c.head,
+          )
+        })
+        .join(''),
+  )
+}
+function projects() {
+  const s = state
+  show(
+    'projects',
+    '政策与项目',
+    action('gov', '重点项目 · 政府常务会', '立项、审议与实施') +
+      action('grid', '县城核心区', '调整用地、建设设施、查看消防覆盖') +
+      '<h3>项目台账</h3>' +
+      (s.projects
+        .map((p) =>
+          row(schemes[p.id][0] + (p.annual ? '一期' : ''), p.left ? '剩 ' + p.left + ' 季' : '已验收'),
+        )
+        .join('') || para('暂无项目。')) +
+      '<h3>常设政策 · ' +
+      s.policies.length +
+      ' / 3</h3>' +
+      para('每季可用 1 次交办启停一项，季末生效并持续扣费。') +
+      measures
+        .map(([name, cost, d], i) =>
+          action(
+            'do:policy:' + i,
+            (s.policies.includes(i) ? '停用 · ' : '启用 · ') + name,
+            cost + ' 万 / 季 · ' + effectText(d),
+            s.polChanged || !s.orders,
+          ),
+        )
+        .join(''),
+  )
+}
+function goalPanel() {
+  const s = state
+  return (
+    card(
+      scoreGoals(s)
+        .map(({ label, v, target, u, ok }, i) =>
+          row(
+            label + ' ' + (i === 4 ? '≤' : '≥') + fmt(target) + u,
+            chip(fmt(v) + u, ok ? 'green' : 'gold'),
+          ),
+        )
+        .join(''),
+    ) +
+    para(
+      difficulties[s.diff] +
+        '难度需达到 ' +
+        [3, 4, 5][s.diff] +
+        ' 项。同时廉政 ≥60、安全 ≥40、债务率 ≤120%、上级评价 ≥' +
+        [40, 50, 60][s.diff] +
+        '。',
+    ) +
+    card(
+      row('安全指数', s.safe) +
+        row('上级评价', s.trust) +
+        row('履职压力', s.stress) +
+        row('班子协同', s.co),
+    ) +
+    para(
+      '廉政低于 25，民心或安全低于 20，生态低于 15，协同低于 12，债务率超过 150% 或库款低于 5000 万，均提前结束任期。',
+    )
+  )
+}
+function reportPanel(index) {
+  const s = state,
+    l = s.logs[index],
+    y = s.years.find((y) => y.q === l.q + 1)
+  show(
+    'report',
+    dates(l.q) + ' · 季报',
+    para(l.journal) +
+      (y
+        ? card(
+            '<h3>年度考核 · 达标 ' +
+              y.goals +
+              ' / 6</h3>' +
+              row('民心 / 协同 / 上级评价', [y.heart, y.co, y.trust].join(' / ')) +
+              '<details><summary>乡镇与部门考核</summary>' +
+              [...atlas, ...bureaus].map(([name], i) => row(name, y.grades[i] + ' 分')).join('') +
+              '</details>',
+          )
+        : '') +
+      (index === 0 ? para(s.end ? '本届任期结束 · ' + s.end : advice()) : '') +
+      '<h3>本季决定与后果</h3>' +
+      changes(l.entries) +
+      '<details><summary>财政流水 · ' +
+      signed(l.closing - l.opening) +
+      ' 万</summary>' +
+      ledger(l) +
+      '</details>' +
+      primary(s.end ? 'end' : 'close', s.end ? '查看任期总结' : '返回案头'),
+  )
+}
+function forecast(s) {
+  const future = copy(s)
+  advance(future)
+  // 两种交办情景只改变办结结果，不改变本季已确定的支出。
+  const cases = [0, 100].map((chance) => {
+    const draft = copy(s)
+    draft.cards.forEach((c) => {
+      if (c.delegated) c.chance = chance
+    })
+    advance(draft)
+    return draft
+  })
+  const bounds = (k) => {
+    const xs = cases.map((v) => v[k] - s[k])
+    const low = Math.min(...xs),
+      high = Math.max(...xs)
+    return low === high ? signed(low) : signed(low) + ' 至 ' + signed(high)
+  }
+  return card(
+    '<h3>季末推演</h3>' +
+      row('预计结余', fmt(future.cash) + ' 万') +
+      row('民心变化', bounds('heart')) +
+      row('安全变化', bounds('safe')) +
+      row('生态变化', bounds('eco')) +
+      (cases.some((c) => c.end && c.q < 20)
+        ? '<p class="warn">预警 · 本次推进可能提前结束任期。</p>'
+        : '') +
+      '<small>按当前决定试算，区间两端分别假定交办全部延误或全部办结。</small>',
+  )
+}
+function general(id, i) {
+  const s = state
+  switch (id) {
+    case 'event':
+      return showEvent(i)
+    case 'metric':
+      return economyPanel(i)
+    case 'annual':
+      return annualPage()
+    case 'pick': {
+      const votes = ballot(s, i),
+        w = votes[0].i,
+        p = schemes[w]
+      return show(
+        id,
+        '县人大代表票决',
+        para('你推荐了' + schemes[i][0] + '，代表票决结果如下。') +
+          votes
+            .slice(0, 3)
+            .map((v) => row(schemes[v.i][0], v.v + ' 票'))
+            .join('') +
+          para(
+            '首位项目将安排一期经费 ' +
+              p[3] * 0.4 +
+              ' 万，协同 +2，验收后 ' +
+              effectText(
+                Object.fromEntries(Object.entries(p[5]).map(([k, v]) => [k, Math.round(v / 2)])),
+              ),
+          ) +
+          primary('do:annual:' + i, '通过预算 · ' + p[0] + '一期', s.cash < p[3] * 0.4) +
+          button('annual', '返回候选清单', 'wide outline'),
+      )
+    }
+    case 'party':
+    case 'gov':
+    case 'npc':
+    case 'cppcc':
+      return governmentPage(id)
+    case 'projects':
+      return projects()
+    case 'unit':
+      return unitPage(i)
+    case 'coop':
+      return show(
+        id,
+        '四套班子 · 协同 ' + s.co,
+        para(
+          '会前沟通、征询委员、推进议案可增加协同。协同影响交办成功率和工程工期，低于 12 将结束任期。',
+        ) + bodies.map(([title, sub, k, , cmd]) => navRow(cmd, title, sub, k)).join(''),
+      )
+    case 'families':
+      return show(id, '居民走访 · 20 户', familyList(s))
+    case 'firms':
+      return show(
+        id,
+        '企业名录 · 40 家',
+        para('样本企业的用工、订单、供水与运力决定产量。亏损会缩减用工。') +
+          s.firms
+            .map(
+              (b, j) =>
+                `<details><summary>${atlas[b.town][0]} · ${['禾丰', '春华', '远山', '万家', '明川'][j % 5]}${sectors[j % 5]}</summary>${row('产能 / 职工', b.capacity + ' 批 / ' + b.staff + ' 人') + row('利润 / 税金', b.profit + ' 万 / ' + b.tax + ' 万') + row('排放强度', b.pollution)}</details>`,
+            )
+            .join(''),
+      )
+    case 'economy':
+      return show(
+        id,
+        '经济与公共服务',
+        card(
+          row('生产总值', s.gdp + ' 亿元') +
+            row('年预算收入', money(s.tax)) +
+            row('居民人均年收入', fmt(s.income) + ' 元'),
+        ) +
+          '<h3>公共服务 · 供给 / 需求</h3>' +
+          prospects(s)
+            .map((p) =>
+              row(
+                p.label + '　' + p.cap + ' / ' + p.need,
+                p.gap ? chip('缺 ' + p.gap, 'gold') : '充足',
+              ),
+            )
+            .join('') +
+          para('容量以开局平均需求为 100。增加设施、完善项目、提升主管部门执行力可以补足缺口。') +
+          navRow('firms', '样本企业', '40 家') +
+          navRow('families', '家庭回访', '20 户') +
+          navRow('projects', '政策项目'),
+      )
+    case 'goals':
+      return show(
+        id,
+        '五年任期 · 2026—2030',
+        goalPanel() +
+          action(
+            'do:rest',
+            '抽空陪伴家人',
+            '1 行动点 · 压力 −18。压力超过 80 会影响上级评价。',
+            !s.ap || s.worked.includes('rest'),
+          ),
+      )
+    case 'logs':
+      return show(
+        id,
+        '县治日志',
+        (s.end ? '' : changes(s.entries)) +
+          (s.logs
+            .map((l, j) =>
+              action(
+                'report:' + j,
+                dates(l.q) + ' · ' + signed(l.closing - l.opening) + ' 万',
+                l.journal.slice(0, 48) + '…',
+              ),
+            )
+            .join('') || para('推进首季后，这里将按时间保存季报与年度考核。')),
+      )
+    case 'report':
+      return reportPanel(i)
+    case 'layers':
+      return show(
+        id,
+        '切换地图图层',
+        layers
+          .map((t, j) => button('layer:' + j, t + (j === layer ? ' ✓' : ''), 'outline wide'))
+          .join(''),
+      )
+    case 'next':
+      return show(
+        id,
+        '推进季度 · ' + dates(s.q),
+        para('剩余 ' + s.ap + ' 个行动点、' + s.orders + ' 次交办，下一季重置。') +
+          (annualDue(s)
+            ? action('annual', '春季县两会尚未召开', '跳过将执行临时预算，协同 −5，上级评价 −4。')
+            : '') +
+          s.cards
+            .map((c, j) =>
+              c.done
+                ? row(dossier[c.id].title, c.delegated ? '已交办' : '已亲办')
+                : action(
+                    'event:' + j,
+                    dossier[c.id].title + ' · 未回应',
+                    effectText(dossier[c.id].miss),
+                  ),
+            )
+            .join('') +
+          (s.meeting && [1, 2, 3].includes(s.meeting.stage)
+            ? para('本季议题尚未完成，下季需重新申报，上级评价 −1。')
+            : '') +
+          forecast(s) +
+          para('库款 ' + fmt(s.cash) + ' 万 · 安全 ' + s.safe + ' · 协同 ' + s.co + '。' + advice()) +
+          primary('settle', s.q === 19 ? '确认结束任期' : '确认结算，进入' + dates(s.q + 1)),
+      )
+    case 'end':
+      return show(
+        id,
+        '任期总结 · ' + s.end,
+        para(
+          esc(s.name) +
+            '在溪桥县度过了 ' +
+            s.q +
+            ' 季，验收了 ' +
+            s.projects.filter((p) => !p.left).length +
+            ' 个项目，留下债务 ' +
+            money(s.debt) +
+            '。',
+        ) +
+          para(s.logs.at(0)?.journal || '') +
+          card(
+            '<h3>留在溪桥的事</h3>' +
+              para(
+                s.projects
+                  .filter((p) => !p.left)
+                  .map((p) => schemes[p.id][0] + (p.annual ? '一期' : ''))
+                  .join('、') || '没有验收完工的县域项目。',
+              ) +
+              row('仍在施工', s.projects.filter((p) => p.left).length + ' 项') +
+              row(
+                '逾期事项',
+                sum(s.logs.map((l) => l.entries.filter((e) => e.reason.endsWith('· 逾期')).length)) +
+                  ' 件',
+              ) +
+              para(
+                s.stress > 75
+                  ? '交接那晚，家里的灯已经熄了。公文包里还夹着孩子的发言稿。'
+                  : '收好最后一本卷宗，你终于赶在晚饭前回了家。',
+              ),
+          ) +
+          goalPanel() +
+          action('logs', '翻阅县治日志') +
+          action('retry', '重试上一季') +
+          primary('new', '开始新任期'),
+      )
+    case 'about':
+    case 'help':
+      return show(
+        id,
+        '设身处地 · 溪桥县',
+        para(
+          '你是县委书记' +
+            esc(s.name) +
+            '，' +
+            (40 + s.years.length) +
+            ' 岁。五年二十季，带领八个乡镇，共同应对就业、民生与债务难题。',
+        ) +
+          [
+            '看案头 · 点击来报，了解属地和逾期后果。',
+            '看账本 · 点击顶栏指标，查看财政和变动原因。',
+            '认识四套班子 · 县委定方向、政府落实、人大监督、政协协商。',
+            '处理来报 · 每季有 3 个行动点、2 次交办。可以暂缓，但要承担后果。',
+            '推进季度 · 春季先开县两会，冬季看年度考核。',
+          ]
+            .map((x, j) => para(j + 1 + '　' + x))
+            .join('') +
+          para(
+            '可用 Tab 切换、回车确认、Esc 返回。数字 1–3 打开案头，L 查看日志。地名、人物与情节均属虚构。',
+          ) +
+          action('goals', '查看任期目标') +
+          action('new', '设置姓名与难度，重新开局'),
+      )
+  }
+}

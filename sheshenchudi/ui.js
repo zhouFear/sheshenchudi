@@ -117,7 +117,13 @@ if(go==='log')return log()
 if(go==='stats')return stats()
 if(go==='goals')return goals(!!a.end)
 if(go==='help')return help()
-if(go==='settings')return modal('settings','游戏设置','gear','<div class="between"><b>操作音效</b>'+btn('sound',sound?'已开启':'已关闭')+'</div><p>'+(saved?'进度已自动保存。下次用同一浏览器打开同一文件即可继续。':'当前浏览器无法保存，请勿刷新或关闭。')+'</p>'+btn('help','镇长手册')+btn('reset','重新开局'))
+if(go==='export'){
+ const link=document.createElement('a')
+ link.href=URL.createObjectURL(new Blob([JSON.stringify({a,record,sound})],{type:'application/json'}))
+ link.download='溪桥镇-3.0.json';link.click();setTimeout(()=>URL.revokeObjectURL(link.href),1000)
+ return
+}
+if(go==='settings')return modal('settings','游戏设置','gear','<div class="between"><b>操作音效</b>'+btn('sound',sound?'已开启':'已关闭')+'</div><p>'+(saved?'进度已自动保存。下次用同一浏览器打开同一文件即可继续。':'当前浏览器无法保存，请勿刷新或关闭。')+'</p>'+btn('help','镇长手册')+btn('export','导出存档至县域版')+btn('reset','重新开局'))
 if(go==='reset')return modal('reset','重新开局','flag','<p>将随机生成新地图并清除本届进度，历届成绩保留。请选择新一局的难度。</p>'+['初任镇长','发展重镇','区域中心'].map((n,i)=>btn('start:'+(i+1),n+' · 人口目标 '+fmt(12000+i*750))).join('')+btn('close','取消'))
 if(go==='start'){a=fresh(i);zone=5;resetTool();x=y=0;zoom=1;close();render();return}
 if(go==='sound'){sound=!sound;render();if(view==='settings'&&$('dialog').open)act('settings');else toast(sound?'已开启音效':'已关闭音效');return}
